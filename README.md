@@ -138,6 +138,9 @@ Automate mass `$BMC` distributions (tournament prizes, creator payouts, or payro
 ### Postman API Collection (`bimbochain_api.postman_collection.json`) & Brand Kit (`BRAND_GUIDELINES.md`)
 Import the ready-made Postman collection to test all REST API endpoints in one click, and grab official brand colors and "We Accept $BMC" badges from `BRAND_GUIDELINES.md`.
 
+### Standard Aggregator Metadata (`coin_metadata.json`)
+Machine-readable JSON specification containing official `$BMC` supply, consensus, RPC, explorer, and social links for crypto data aggregators and exchanges.
+
 ## 3. REST API Reference
 
 | Endpoint | Method | Parameters / JSON Body | Description |

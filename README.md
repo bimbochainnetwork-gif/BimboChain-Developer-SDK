@@ -90,6 +90,23 @@ async function run() {
 }
 run();
 ```
+### PHP Integration (`bimbo_sdk.php`) — WordPress & E-Commerce
+Zero external libraries required. Drop `bimbo_sdk.php` into any PHP website to verify `$BMC` payments and generate standard QR payment URIs (`bimbochain:<address>?amount=<bmc>`):
+
+```php
+<?php
+require_once "bimbo_sdk.php";
+
+\$client = new BimboClientPHP("https://bimbochain.com");
+uri = client->generatePaymentUri("bm2cOrderAddressHere...", 0.05); // bimbochain:bm2c...?amount=0.05000000
+isPaid = client->checkOrderPayment("bm2cOrderAddressHere...", 0.05);
+
+echo "Payment URI: " . \(uri . " \vert{} Paid: " . (\)isPaid ? "YES" : "NO");
+?>
+```
+
+### Automated Payment Watcher (`payment_watcher.py`)
+Run `python payment_watcher.py` in the background to monitor active `bm2c` order addresses every 30 seconds and trigger instant HTTP POST webhooks to your store or game backend once confirmed.
 
 ---
 

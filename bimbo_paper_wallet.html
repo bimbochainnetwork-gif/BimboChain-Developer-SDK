@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bimbo Chain ($BMC) — Offline Paper Wallet Generator</title>
+    <script src="https://cloudflare.com"></script>
+    <script src="https://cloudflare.com"></script>
+    <script src="https://cloudflare.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f131a; color: #fff; text-align: center; padding: 20px; }
+        .container { max-width: 760px; margin: 0 auto; background: #171d28; padding: 25px; border-radius: 14px; border: 1px solid #2b3446; }
+        h1 { color: #f5b041; margin-bottom: 5px; }
+        .warn { background: #3b1c1c; border: 1px solid #e74c3c; color: #ffb3b3; padding: 10px; border-radius: 8px; font-size: 13px; margin: 15px 0; }
+        .btn { background: #f5b041; color: #0f131a; border: none; padding: 12px 22px; font-weight: bold; border-radius: 8px; cursor: pointer; margin: 5px; font-size: 15px; }
+        .btn-print { background: #2ecc71; color: #0f131a; }
+        .paper-card { display: flex; justify-content: space-between; gap: 20px; background: #ffffff; color: #111; padding: 20px; border-radius: 10px; margin-top: 20px; border: 2px dashed #555; text-align: left; }
+        .side { width: 48%; padding: 10px; border-radius: 8px; }
+        .pub-side { border: 2px solid #27ae60; }
+        .priv-side { border: 2px solid #c0392b; }
+        .label { font-weight: 800; font-size: 14px; text-transform: uppercase; margin-bottom: 8px; }
+        .pub-label { color: #27ae60; }
+        .priv-label { color: #c0392b; }
+        .key-text { font-family: monospace; font-size: 11px; word-break: break-all; background: #f4f6f8; padding: 8px; border-radius: 6px; margin-top: 10px; }
+        .qr-box { display: flex; justify-content: center; margin: 10px 0; }
+        @media print {
+            body { background: #fff; color: #000; }
+            .no-print { display: none; }
+            .container { border: none; background: #fff; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="no-print">
+        <h1>Bimbo Chain ($BMC) Paper Wallet</h1>
+        <p>100% Client-Side Cold Storage Generator (SECP256k1 / bm2c)</p>
+        <div class="warn">
+            ⚠️ <b>SECURITY TIP:</b> For maximum cold-storage safety, save this HTML file locally, disconnect from the Internet, generate a new wallet, and print it on paper. Never share your Private Key!
+        </div>
+        <button class="btn" onclick="generatePaperWallet()">Generate New Cold Wallet</button>
+        <button class="btn btn-print" onclick="window.print()">🖨️ Print Paper Wallet</button>
+    </div>
+
+    <div class="paper-card" id="wallet-card">
+        <div class="side pub-side">
+            <div class="label pub-label">✅ PUBLIC DEPOSIT ADDRESS (SHARE)</div>
+            <div class="qr-box" id="qr-pub"></div>
+            <div class="key-text" id="pub-addr-text">Generating...</div>
+        </div>
+        <div class="side priv-side">
+            <div class="label priv-label">🔒 PRIVATE KEY (KEEP SECRET!)</div>
+            <div class="qr-box" id="qr-priv"></div>
+            <div class="key-text" id="priv-key-text">Generating...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+    function base58Encode(bytes) {
+        let digits =;
+        for (let i = 0; i < bytes.length; i++) {
+            for (let j = 0; j < digits.length; j++) digits[j] <<= 8;
+            digits[0] += bytes[i];
+            let carry = 0;
+            for (let j = 0; j < digits.length; j++) {
+                digits[j] += carry;
+                carry = (digits[j] / 58) | 0;
+                digits[j] %= 58;
+            }
+            while (carry) {
+                digits.push(carry % 58);
+                carry = (carry / 58) | 0;
+            }
+        }
+        let str = "";
+        for (let i = 0; bytes[i] === 0 && i < bytes.length - 1; i++) str += "1";
+        for (let i = digits.length - 1; i >= 0; i--) str += ALPHABET[digits[i]];
+        return str;
+    }
+
+    function hexToBytes(hex) {
+        const bytes = [];
+        for (let c = 0; c < hex.length; c += 2) bytes.push(parseInt(hex.substr(c, 2), 16));
+        return bytes;
+    }
+
+    function generatePaperWallet() {
+        const ec = new elliptic.ec("secp256k1");
+        const keyPair = ec.genKeyPair();
+        const privHex = keyPair.getPrivate("hex").padStart(64, "0");
+        const pubUncompressed = keyPair.getPublic(false, "hex"); // starts with 04
+
+        const sha = CryptoJS.SHA256(CryptoJS.enc.Hex.parse(pubUncompressed)).toString(CryptoJS.enc.Hex);
+        const rip = CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(sha)).toString(CryptoJS.enc.Hex);
+        const versioned = "16" + rip;
+        const checksum = CryptoJS.SHA256(CryptoJS.SHA256(CryptoJS.enc.Hex.parse(versioned))).toString(CryptoJS.enc.Hex).slice(0, 8);
+        const b58 = base58Encode(hexToBytes(versioned + checksum));
+        const bm2cAddress = "bm2c" + b58.slice(1, 36);
+
+        document.getElementById("pub-addr-text").innerText = bm2cAddress;
+        document.getElementById("priv-key-text").innerText = privHex;
+
+        document.getElementById("qr-pub").innerHTML = "";
+        document.getElementById("qr-priv").innerHTML = "";
+        new QRCode(document.getElementById("qr-pub"), { text: bm2cAddress, width: 140, height: 140 });
+        new QRCode(document.getElementById("qr-priv"), { text: privHex, width: 140, height: 140 });
+    }
+
+    generatePaperWallet();
+</script>
+
+</body>
+</html>

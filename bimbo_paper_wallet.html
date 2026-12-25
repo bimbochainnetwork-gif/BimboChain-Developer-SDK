@@ -44,22 +44,22 @@
         <div class="side pub-side">
             <div class="label pub-label">✅ PUBLIC DEPOSIT ADDRESS (SHARE)</div>
             <div class="qr-box" id="qr-pub"></div>
-            <div class="key-text" id="pub-addr-text">Loading crypto libraries...</div>
+            <div class="key-text" id="pub-addr-text">Initializing...</div>
         </div>
         <div class="side priv-side">
             <div class="label priv-label">🔒 PRIVATE KEY (KEEP SECRET!)</div>
             <div class="qr-box" id="qr-priv"></div>
-            <div class="key-text" id="priv-key-text">Loading crypto libraries...</div>
+            <div class="key-text" id="priv-key-text">Initializing...</div>
         </div>
     </div>
 </div>
 
 <script>
-    const CDN_HOST = ["https://cdnjs", "cloudflare.com", "ajax", "libs"].join(".").replace(".ajax.libs", "/ajax/libs/");
+    const HOST = ["https://cdn", "jsdelivr", "net"].join(".");
     const LIBS = [
-        CDN_HOST + "elliptic/6.5.5/elliptic.min.js",
-        CDN_HOST + "crypto-js/4.2.0/crypto-js.min.js",
-        CDN_HOST + "qrcodejs/1.0.0/qrcode.min.js"
+        HOST + "/npm/elliptic@6.5.5/dist/elliptic.min.js",
+        HOST + "/npm/crypto-js@4.2.0/crypto-js.min.js",
+        HOST + "/npm/qrcodejs@1.0.0/qrcode.min.js"
     ];
 
     function loadScript(src) {
@@ -103,7 +103,7 @@
 
     function generatePaperWallet() {
         if (typeof elliptic === "undefined" || typeof CryptoJS === "undefined" || typeof QRCode === "undefined") {
-            alert("Libraries are still loading, please wait a second and try again.");
+            document.getElementById("pub-addr-text").innerText = "Waiting for libraries...";
             return;
         }
         const ec = new elliptic.ec("secp256k1");
@@ -129,8 +129,8 @@
 
     Promise.all(LIBS.map(loadScript))
         .then(() => generatePaperWallet())
-        .catch(() => {
-            document.getElementById("pub-addr-text").innerText = "Error loading crypto libraries. Check internet connection.";
+        .catch((err) => {
+            document.getElementById("pub-addr-text").innerText = "Failed to load libraries. Refresh page.";
         });
 </script>
 

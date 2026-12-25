@@ -97,9 +97,9 @@ Zero external libraries required. Drop `bimbo_sdk.php` into any PHP website to v
 <?php
 require_once "bimbo_sdk.php";
 
-\$client = new BimboClientPHP("https://bimbochain.com");
-uri = client->generatePaymentUri("bm2cOrderAddressHere...", 0.05); // bimbochain:bm2c...?amount=0.05000000
-isPaid = client->checkOrderPayment("bm2cOrderAddressHere...", 0.05);
+$client = new BimboClientPHP("https://bimbochain.com");
+$uri = client->generatePaymentUri("bm2cOrderAddressHere...", 0.05); // bimbochain:bm2c...?amount=0.05000000
+$isPaid = client->checkOrderPayment("bm2cOrderAddressHere...", 0.05);
 
 echo "Payment URI: " . \(uri . " \vert{} Paid: " . (\)isPaid ? "YES" : "NO");
 ?>

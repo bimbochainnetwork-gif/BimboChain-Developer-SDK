@@ -129,6 +129,15 @@ Accept monthly `$BMC` recurring subscriptions (30-day billing cycles with custom
 ### On-Chain Invoice Generator (`bimbo_invoice.py`)
 Generate clean, printable HTML receipts and invoices showing exact `$BMC` totals, destination `bm2c` address, and live Mainnet confirmation status.
 
+### P2P Escrow Service (`bimbo_escrow.py`)
+Hold `$BMC` funds in a temporary local escrow address for marketplaces, freelance work, or P2P trades until delivery is confirmed (`release_to_seller` or `refund_to_buyer`).
+
+### CSV Batch Payouts & Payroll (`bimbo_batch_payout.py`)
+Automate mass `$BMC` distributions (tournament prizes, creator payouts, or payroll) directly from a standard `address,amount` CSV file.
+
+### Postman API Collection (`bimbochain_api.postman_collection.json`) & Brand Kit (`BRAND_GUIDELINES.md`)
+Import the ready-made Postman collection to test all REST API endpoints in one click, and grab official brand colors and "We Accept $BMC" badges from `BRAND_GUIDELINES.md`.
+
 ## 3. REST API Reference
 
 | Endpoint | Method | Parameters / JSON Body | Description |

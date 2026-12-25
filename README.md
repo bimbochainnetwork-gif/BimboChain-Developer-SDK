@@ -67,6 +67,19 @@ def check_order_payment(order_address: str, expected_bmc: float) -> bool:
     return state["balance"] >= expected_bmc
 ```
 
+### JavaScript / Web Integration (`bimbo_sdk.js`)
+For websites, browser games, and Node.js apps, use our lightweight JavaScript client to verify `$BMC` payments and query network stats:
+
+```javascript
+const { BimboClientJS } = require("./bimbo_sdk.js"); // Or include <script src="bimbo_sdk.js"></script> in HTML
+const client = new BimboClientJS("https://bimbochain.com");
+
+async function verifyPayment() {
+    const isPaid = await client.checkOrderPayment("bm2cOrderAddressHere...", 0.05);
+    console.log("Order Paid:", isPaid);
+}
+verifyPayment();
+```
 ---
 
 ## 3. REST API Reference

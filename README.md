@@ -137,6 +137,9 @@ Hold `$BMC` funds in a temporary local escrow address for marketplaces, freelanc
 ### CSV Batch Payouts & Payroll (`bimbo_batch_payout.py`)
 Automate mass `$BMC` distributions (tournament prizes, creator payouts, or payroll) directly from a standard `address,amount` CSV file.
 
+### Crypto Gift Vouchers & Claim Codes (`bimbo_gift.py`)
+Generate shareable `BMC-GIFT-...` claim vouchers to send `$BMC` via WhatsApp, Telegram, or email to new users, and claim funds directly on-chain (`python bimbo_gift.py --help`).
+
 ### Postman API Collection (`bimbochain_api.postman_collection.json`) & Brand Kit (`BRAND_GUIDELINES.md`)
 Import the ready-made Postman collection to test all REST API endpoints in one click, and grab official brand colors and "We Accept $BMC" badges from `BRAND_GUIDELINES.md`.
 

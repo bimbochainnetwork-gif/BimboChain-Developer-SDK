@@ -1,0 +1,53 @@
+{
+  "info": {
+    "name": "Bimbo Chain ($BMC) Mainnet REST API",
+    "schema": "https://getpostman.com"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://bimbochain.com" },
+    { "key": "sampleAddress", "value": "bm2c13keFG6xSyAVDCN2msttqaJa81Cbvv4UV" }
+  ],
+  "item": [
+    {
+      "name": "Get Network Stats",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" }
+    },
+    {
+      "name": "Get Wallet State",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/wallet/state?address={{sampleAddress}}" }
+    },
+    {
+      "name": "Get Latest 10 Blocks",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/latest-blocks" }
+    },
+    {
+      "name": "Get Block Range",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/blocks?from=0&to=10" }
+    },
+    {
+      "name": "Get Active Peers",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/peers" }
+    },
+    {
+      "name": "Derive Address from Public Key",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"public_key\": \"YOUR_128_HEX_PUBLIC_KEY\"}" },
+        "url": "{{baseUrl}}/api/wallet/derive"
+      }
+    },
+    {
+      "name": "Broadcast Signed Transaction",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"public_key\": \"...\", \"signature\": \"...\", \"timestamp\": 1735150000, \"to\": \"bm2c...\", \"amount\": 0.05}"
+        },
+        "url": "{{baseUrl}}/api/wallet/send"
+      }
+    }
+  ]
+}

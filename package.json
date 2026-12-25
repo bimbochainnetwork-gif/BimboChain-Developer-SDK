@@ -1,0 +1,11 @@
+{
+  "name": "bimbochain-sdk",
+  "version": "1.0.0",
+  "description": "Official JavaScript Wallet & Client SDK for Bimbo Chain ($BMC)",
+  "main": "bimbo_sdk.js",
+  "dependencies": {
+    "bs58": "^5.0.0",
+    "crypto-js": "^4.2.0",
+    "elliptic": "^6.5.5"
+  }
+}

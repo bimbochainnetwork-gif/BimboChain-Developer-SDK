@@ -120,6 +120,14 @@ Certify the existence and timestamp of any file (contracts, source code, media) 
 ```bash
 python bimbo_notary.py path/to/document.pdf
 ```
+### Provably Fair Gaming Engine (`bimbo_provably_fair.py`)
+Generate mathematically verifiable random outcomes (`HMAC-SHA256`) seeded by the latest confirmed Bimbo Chain block hash for games, raffles, and dApps.
+
+### Recurring Subscriptions Manager (`bimbo_subscriptions.py`)
+Accept monthly `$BMC` recurring subscriptions (30-day billing cycles with customizable pricing) using dedicated `bm2c` deposit addresses per subscriber.
+
+### On-Chain Invoice Generator (`bimbo_invoice.py`)
+Generate clean, printable HTML receipts and invoices showing exact `$BMC` totals, destination `bm2c` address, and live Mainnet confirmation status.
 
 ## 3. REST API Reference
 

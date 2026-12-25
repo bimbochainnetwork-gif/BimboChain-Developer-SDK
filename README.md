@@ -114,6 +114,10 @@ Run `python payment_watcher.py` in the background to monitor active `bm2c` order
 ### Embeddable Payment Widget (`bimbo_pay_button.html`)
 Add a ready-to-use **"Pay with Bimbo Coin ($BMC)"** checkout box to any website or landing page. It displays your `bm2c` address, expected `$BMC` amount, and automatically verifies network confirmation every 15 seconds.
 
+### Web dApp Starter Boilerplate (`starter_app.html`)
+Copy-paste HTML/JS starter template demonstrating `bm2c` wallet connection, live balance lookup, and on-chain `$BMC` paywall verification in under 60 lines of code.
+
+
 ### WordPress / WooCommerce Plugin (`bimbo-woocommerce.php`)
 Drop `bimbo-woocommerce.php` into your WordPress `wp-content/plugins/` directory and activate it to accept native `$BMC` payments directly at WooCommerce checkout with zero third-party fees.
 

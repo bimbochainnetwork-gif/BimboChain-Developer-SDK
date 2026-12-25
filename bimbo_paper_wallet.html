@@ -55,7 +55,7 @@
 </div>
 
 <script>
-    const CDN_HOST = "https://" + "https://cloudflare.com" + "/ajax/libs/";
+    const CDN_HOST = ["https://cdnjs", "cloudflare.com", "ajax", "libs"].join(".").replace(".ajax.libs", "/ajax/libs/");
     const LIBS = [
         CDN_HOST + "elliptic/6.5.5/elliptic.min.js",
         CDN_HOST + "crypto-js/4.2.0/crypto-js.min.js",
@@ -74,7 +74,7 @@
 
     const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
     function base58Encode(bytes) {
-        let digits =;
+        let digits = [];
         for (let i = 0; i < bytes.length; i++) {
             for (let j = 0; j < digits.length; j++) digits[j] <<= 8;
             digits[0] += bytes[i];

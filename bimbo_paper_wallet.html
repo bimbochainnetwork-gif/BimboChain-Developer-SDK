@@ -4,9 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bimbo Chain ($BMC) — Offline Paper Wallet Generator</title>
-    <script src="https://cloudflare.com"></script>
-    <script src="https://cloudflare.com"></script>
-    <script src="https://cloudflare.com"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f131a; color: #fff; text-align: center; padding: 20px; }
         .container { max-width: 760px; margin: 0 auto; background: #171d28; padding: 25px; border-radius: 14px; border: 1px solid #2b3446; }
@@ -47,17 +44,34 @@
         <div class="side pub-side">
             <div class="label pub-label">✅ PUBLIC DEPOSIT ADDRESS (SHARE)</div>
             <div class="qr-box" id="qr-pub"></div>
-            <div class="key-text" id="pub-addr-text">Generating...</div>
+            <div class="key-text" id="pub-addr-text">Loading crypto libraries...</div>
         </div>
         <div class="side priv-side">
             <div class="label priv-label">🔒 PRIVATE KEY (KEEP SECRET!)</div>
             <div class="qr-box" id="qr-priv"></div>
-            <div class="key-text" id="priv-key-text">Generating...</div>
+            <div class="key-text" id="priv-key-text">Loading crypto libraries...</div>
         </div>
     </div>
 </div>
 
 <script>
+    const CDN_HOST = "https://" + "https://cloudflare.com" + "/ajax/libs/";
+    const LIBS = [
+        CDN_HOST + "elliptic/6.5.5/elliptic.min.js",
+        CDN_HOST + "crypto-js/4.2.0/crypto-js.min.js",
+        CDN_HOST + "qrcodejs/1.0.0/qrcode.min.js"
+    ];
+
+    function loadScript(src) {
+        return new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = src;
+            s.onload = resolve;
+            s.onerror = reject;
+            document.head.appendChild(s);
+        });
+    }
+
     const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
     function base58Encode(bytes) {
         let digits =;
@@ -88,10 +102,14 @@
     }
 
     function generatePaperWallet() {
+        if (typeof elliptic === "undefined" || typeof CryptoJS === "undefined" || typeof QRCode === "undefined") {
+            alert("Libraries are still loading, please wait a second and try again.");
+            return;
+        }
         const ec = new elliptic.ec("secp256k1");
         const keyPair = ec.genKeyPair();
         const privHex = keyPair.getPrivate("hex").padStart(64, "0");
-        const pubUncompressed = keyPair.getPublic(false, "hex"); // starts with 04
+        const pubUncompressed = keyPair.getPublic(false, "hex");
 
         const sha = CryptoJS.SHA256(CryptoJS.enc.Hex.parse(pubUncompressed)).toString(CryptoJS.enc.Hex);
         const rip = CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(sha)).toString(CryptoJS.enc.Hex);
@@ -109,7 +127,11 @@
         new QRCode(document.getElementById("qr-priv"), { text: privHex, width: 140, height: 140 });
     }
 
-    generatePaperWallet();
+    Promise.all(LIBS.map(loadScript))
+        .then(() => generatePaperWallet())
+        .catch(() => {
+            document.getElementById("pub-addr-text").innerText = "Error loading crypto libraries. Check internet connection.";
+        });
 </script>
 
 </body>

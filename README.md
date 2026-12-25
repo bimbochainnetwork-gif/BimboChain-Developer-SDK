@@ -67,19 +67,30 @@ def check_order_payment(order_address: str, expected_bmc: float) -> bool:
     return state["balance"] >= expected_bmc
 ```
 
-### JavaScript / Web Integration (`bimbo_sdk.js`)
-For websites, browser games, and Node.js apps, use our lightweight JavaScript client to verify `$BMC` payments and query network stats:
+### JavaScript / Node.js Integration (`bimbo_sdk.js`)
+Install dependencies via `npm install` (using `package.json`), then generate local `bm2c` wallets (storing `privateKey` strictly on the user's device) and send signed `$BMC` transactions:
 
 ```javascript
-const { BimboClientJS } = require("./bimbo_sdk.js"); // Or include <script src="bimbo_sdk.js"></script> in HTML
+const { BimboWalletJS, BimboClientJS } = require("./bimbo_sdk.js");
+
+// Generate local wallet (keep privateKey strictly on user's local device!)
+const wallet = new BimboWalletJS();
+console.log("New Address:", wallet.address);
+
 const client = new BimboClientJS("https://bimbochain.com");
 
-async function verifyPayment() {
-    const isPaid = await client.checkOrderPayment("bm2cOrderAddressHere...", 0.05);
+async function run() {
+    // Check balance / order payment
+    const isPaid = await client.checkOrderPayment(wallet.address, 0.05);
     console.log("Order Paid:", isPaid);
+
+    // Send signed transaction
+    // const res = await client.sendBmc(wallet, "bm2cRecipientAddressHere...", 0.05);
+    // console.log(res);
 }
-verifyPayment();
+run();
 ```
+
 ---
 
 ## 3. REST API Reference

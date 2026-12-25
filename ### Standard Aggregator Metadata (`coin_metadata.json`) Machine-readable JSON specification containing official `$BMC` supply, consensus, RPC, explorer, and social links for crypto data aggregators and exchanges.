@@ -1,0 +1,21 @@
+{
+  "name": "Bimbo Coin",
+  "symbol": "BMC",
+  "network": "Bimbo Chain Mainnet",
+  "type": "Layer-1 Non-EVM Coin",
+  "consensus": "Hybrid PoW / PoS SuperNodes",
+  "max_supply": 21000000,
+  "decimals": 8,
+  "address_prefix": "bm2c",
+  "curve": "SECP256k1",
+  "fixed_tx_fee_bmc": 0.0001,
+  "links": {
+    "website": "https://bimbochain.com",
+    "explorer": "https://bimboscan.com",
+    "github_node": "https://github.com/bimbochainnetwork-gif/BimboChain-Node-Miner/blob/main/bimbo_simple_node.py",
+    "github_sdk": "https://github.com/bimbochainnetwork-gif/BimboChain-Developer-SDK",
+    "docs": "https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/",
+    "twitter": "https://x.com/bimbocoinBMC",
+    "telegram": "https://t.me/bimbocoinbmc"
+  }
+}

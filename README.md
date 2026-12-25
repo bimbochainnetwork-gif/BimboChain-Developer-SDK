@@ -14,7 +14,8 @@ Build applications, payment gateways, bots, and tools on top of **Bimbo Chain** 
 ## 1. Installation
 
 ```bash
-git clone https://github.com
+git clone https://github.com/bimbochainnetwork-gif/BimboChain-Developer-SDK
+
 cd BimboChain-Developer-SDK
 pip install -r requirements.txt
 ```

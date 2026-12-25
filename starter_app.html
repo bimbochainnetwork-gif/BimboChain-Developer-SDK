@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bimbo Chain ($BMC) — Web App Starter Boilerplate</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f131a; color: #fff; max-width: 520px; margin: 40px auto; padding: 20px; }
+        .card { background: #181f2c; border: 1px solid #2b3548; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+        input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #38445c; background: #0f131a; color: #fff; box-sizing: border-box; margin: 10px 0; }
+        button { background: #f5b041; color: #0f131a; border: none; padding: 10px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; }
+        .ok { color: #2ecc71; font-weight: bold; }
+        .wait { color: #f5b041; font-weight: bold; }
+        code { background: #0f131a; padding: 4px 6px; border-radius: 4px; word-break: break-all; display: block; margin: 8px 0; }
+    </style>
+</head>
+<body>
+
+<h2>💎 My Bimbo Chain ($BMC) dApp</h2>
+
+<div class="card">
+    <h3>1. Connect with bm2c Address</h3>
+    <input type="text" id="user-addr" placeholder="Enter your bm2c wallet address...">
+    <button onclick="connectWallet()">Connect & Check Balance</button>
+    <p id="wallet-status"></p>
+</div>
+
+<div class="card">
+    <h3>2. Unlock VIP Access (0.01 BMC)</h3>
+    <p>Send <strong>0.01000000 BMC</strong> to App Treasury:</p>
+    <code id="app-treasury">bm2cYourAppTreasuryAddressHere...</code>
+    <button onclick="verifyAppAccess()">Verify On-Chain Payment</button>
+    <p id="access-status"></p>
+</div>
+
+<script>
+    const RPC_URL = "https://bimbochain.com";
+    const APP_ADDRESS = document.getElementById("app-treasury").innerText;
+    const REQUIRED_BMC = 0.01;
+
+    async function connectWallet() {
+        const addr = document.getElementById("user-addr").value.trim();
+        const out = document.getElementById("wallet-status");
+        if (!addr.startsWith("bm2c")) {
+            out.innerHTML = "<span class='wait'>⚠️ Invalid address (must start with bm2c)</span>";
+            return;
+        }
+        const res = await fetch(`${RPC_URL}/api/wallet/state?address=${encodeURIComponent(addr)}`);
+        const data = await res.json();
+        out.innerHTML = `<span class='ok'>✅ Connected! Confirmed Balance: ${Number(data.balance).toFixed(8)} BMC</span>`;
+    }
+
+    async function verifyAppAccess() {
+        const out = document.getElementById("access-status");
+        const res = await fetch(`${RPC_URL}/api/wallet/state?address=${encodeURIComponent(APP_ADDRESS)}`);
+        const data = await res.json();
+        if (Number(data.balance) >= REQUIRED_BMC) {
+            out.innerHTML = "<span class='ok'>🎉 Payment Confirmed! VIP Content Unlocked.</span>";
+        } else {
+            out.innerHTML = `<span class='wait'>⏳ Awaiting payment (Current: ${Number(data.balance).toFixed(8)} BMC)</span>`;
+        }
+    }
+</script>
+
+</body>
+</html>

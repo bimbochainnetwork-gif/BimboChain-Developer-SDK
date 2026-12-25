@@ -80,3 +80,23 @@ def check_order_payment(order_address: str, expected_bmc: float) -> bool:
 | `/api/latest-blocks` | `GET` | — | Returns the last 10 mined blocks. |
 | `/api/blocks` | `GET` | `?from=0&to=100` | Fetches a range of blocks for indexing or explorers. |
 | `/api/peers` | `GET` | — | Lists active network peers seen in the last 5 minutes. |
+
+---
+
+## 4. Ecosystem Economics & Building Games / Apps ($BMC)
+
+**Bimbo Chain is strictly a Single-Asset Layer 1 network.** There are no secondary tokens, meme coins, or smart-contract spam on the chain—100% of network utility, liquidity, and value is concentrated in native **Bimbo Coin ($BMC)** (21,000,000 max supply).
+
+### How Developers Monetize Apps & Games on Bimbo Chain
+Because individual miners accumulate small fractions of $BMC over long periods, developers building games, reward apps, or web services can fund their reward pools using three proven models:
+
+1. **Ad-Supported Games (Ad-to-BMC):** Monetize your game or app via ad networks (AdSense, Unity Ads, AdMob) and use a portion of your ad revenue to acquire $BMC liquidity for player rewards.
+2. **PvP & Tournament Prize Pools:** Players enter matches using small $BMC entry fees; your backend distributes 90–95% to the winner via `client.send_bmc()` and keeps 5–10% as platform revenue.
+3. **Paid Services & AI/API Gateways:** Charge users in $BMC for premium features, API credits, or digital goods.
+
+> **Developer Best Practice (Withdraw Batching):** To optimize the fixed `0.00010000 BMC` network transaction fee, track micro-rewards in your app's local database and trigger an on-chain `send_bmc()` payout once a user reaches a minimum withdrawal threshold (e.g., `0.005 BMC`).
+
+### Builder Liquidity Packages (Direct $BMC Allocation)
+Because whole $BMC coins are scarce on the open market during the early organic mining phase, verified developers, game studios, and merchants building on Bimbo Chain can acquire **Builder Liquidity Packages** (whole $BMC allocations) directly from the core development fund to bootstrap their reward pools and user onboarding.
+
+- **Official Contact for Builder Packages & Grants:** Reach out via our official Telegram (`https://t.me/bimbocoinbmc`), X (`https://x.com/bimbocoinBMC`), or Bitcointalk thread with a link to your project or GitHub prototype.

@@ -1,5 +1,5 @@
 
-# Bimbo Chain (\$BMC) — Official Python SDK & Developer API
+ # Bimbo Chain ($BMC) — Official Python & JavaScript SDK + Developer API
 
 Build applications, payment gateways, bots, and tools on top of **Bimbo Chain** (Layer 1 Non-EVM Blockchain).
 

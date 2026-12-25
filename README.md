@@ -124,3 +124,9 @@ Because individual miners accumulate small fractions of $BMC over long periods, 
 Because whole $BMC coins are scarce on the open market during the early organic mining phase, verified developers, game studios, and merchants building on Bimbo Chain can acquire **Builder Liquidity Packages** (whole $BMC allocations) directly from the core development fund to bootstrap their reward pools and user onboarding.
 
 - **Official Contact for Builder Packages & Grants:** Reach out via our official Telegram (`https://t.me/bimbocoinbmc`), X (`https://x.com/bimbocoinBMC`), or Bitcointalk thread with a link to your project or GitHub prototype.
+
+---
+
+### Security & Neutral Infrastructure Disclaimer
+- **Key Management:** Private keys generated via `BimboWallet` or `BimboWalletJS` remain 100% client-side. Never expose private keys in public frontend HTML/JS code or share them with third parties.
+- **Neutral Layer-1 Protocol:** Bimbo Chain is an open-source, decentralized infrastructure protocol. Independent developers and merchants building games, platforms, or financial services on top of Bimbo Chain are solely responsible for complying with applicable laws and regulations in their respective jurisdictions.

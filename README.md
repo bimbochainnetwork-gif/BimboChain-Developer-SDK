@@ -101,7 +101,7 @@ $client = new BimboClientPHP("https://bimbochain.com");
 $uri = client->generatePaymentUri("bm2cOrderAddressHere...", 0.05); // bimbochain:bm2c...?amount=0.05000000
 $isPaid = client->checkOrderPayment("bm2cOrderAddressHere...", 0.05);
 
-echo "Payment URI: " . \(uri . " \vert{} Paid: " . (\)isPaid ? "YES" : "NO");
+echo "Payment URI: " . $uri . " | Paid: " . ($isPaid ? "YES" : "NO");
 ?>
 ```
 

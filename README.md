@@ -109,6 +109,17 @@ echo "Payment URI: " . \(uri . " \vert{} Paid: " . (\)isPaid ? "YES" : "NO");
 Run `python payment_watcher.py` in the background to monitor active `bm2c` order addresses every 30 seconds and trigger instant HTTP POST webhooks to your store or game backend once confirmed.
 
 ---
+### Embeddable Payment Widget (`bimbo_pay_button.html`)
+Add a ready-to-use **"Pay with Bimbo Coin ($BMC)"** checkout box to any website or landing page. It displays your `bm2c` address, expected `$BMC` amount, and automatically verifies network confirmation every 15 seconds.
+
+### WordPress / WooCommerce Plugin (`bimbo-woocommerce.php`)
+Drop `bimbo-woocommerce.php` into your WordPress `wp-content/plugins/` directory and activate it to accept native `$BMC` payments directly at WooCommerce checkout with zero third-party fees.
+
+### Blockchain Notary / Proof-of-Existence (`bimbo_notary.py`)
+Certify the existence and timestamp of any file (contracts, source code, media) on Bimbo Chain Mainnet without bloating the chain:
+```bash
+python bimbo_notary.py path/to/document.pdf
+```
 
 ## 3. REST API Reference
 

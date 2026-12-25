@@ -8,6 +8,8 @@ Build applications, payment gateways, bots, and tools on top of **Bimbo Chain** 
 - **Address Prefix:** `bm2c` (Base58Check, SECP256k1)
 - **Fixed Network Fee:** `0.00010000 BMC`
 - **Transaction Timestamp Window:** `±300 seconds`
+- **Ecosystem Hub & Apps Directory:** [Bimbo Chain Ecosystem Hub](https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/ecosystem.html)
+- **Live Developer Docs:** https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/
 
 ---
 

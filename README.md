@@ -12,6 +12,8 @@ Build applications, payment gateways, bots, and tools on top of **Bimbo Chain** 
 - **Ecosystem Hub & Apps Directory:** [Bimbo Chain Ecosystem Hub](https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/ecosystem.html)
 - **Live Developer Docs:** https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/
 - **[Partner Badges & Live Widgets](widgets.html)** — Embeddable HTML "We Accept $BMC" badges & live block tickers
+- **[SECP256k1 Time Capsule](time_capsule.html)** — Eternal elliptic-curve encrypted vault & 0.001 BMC on-chain seal
+- **[Bimbo Dead-Drop Chat](dead_drop.html)** — Peer-to-peer SECP256k1 + BimboHash encrypted wallet messaging
 
 ---
 

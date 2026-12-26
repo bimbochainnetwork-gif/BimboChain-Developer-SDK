@@ -1,233 +1,73 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bimbo Chain ($BMC) — Ecosystem Hub & Apps Directory</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 0; }
-        .header { background: #161b22; border-bottom: 1px solid #30363d; padding: 40px 20px; text-align: center; }
-        .header h1 { color: #f5b041; margin: 0 0 10px 0; font-size: 28px; }
-        .header p { color: #8b949e; max-width: 650px; margin: 0 auto 20px auto; font-size: 15px; }
-        .submit-btn { display: inline-block; background: #f5b041; color: #0d1117; padding: 12px 24px; border-radius: 8px; font-weight: 700; text-decoration: none; font-size: 14px; }
-        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
-        .section-title { font-size: 18px; color: #f5b041; border-bottom: 1px solid #30363d; padding-bottom: 8px; margin: 30px 0 20px 0; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
-        .badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 700; margin-bottom: 10px; width: fit-content; }
-        .live { background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid #2ecc71; }
-        .soon { background: rgba(245, 176, 65, 0.15); color: #f5b041; border: 1px solid #f5b041; }
-        .card h3 { margin: 0 0 8px 0; font-size: 17px; color: #fff; }
-        .card p { font-size: 13px; color: #8b949e; line-height: 1.5; margin: 0 0 15px 0; }
-        .card a { color: #58a6ff; text-decoration: none; font-size: 13px; font-weight: 600; }
-        .footer { text-align: center; padding: 30px 20px; color: #8b949e; font-size: 12px; border-top: 1px solid #30363d; margin-top: 50px; }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimbo Chain ($BMC) — Ecosystem Hub</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0d1117;color:#e6edf3;margin:0}
+.header{background:#161b22;border-bottom:1px solid #30363d;padding:36px 20px;text-align:center}
+.header h1{color:#f5b041;margin:0 0 10px;font-size:26px}.header p{color:#8b949e;max-width:640px;margin:0 auto 18px;font-size:14px}
+.submit-btn{display:inline-block;background:#f5b041;color:#0d1117;padding:11px 22px;border-radius:8px;font-weight:700;text-decoration:none;font-size:14px}
+.container{max-width:1000px;margin:28px auto;padding:0 18px}
+.section-title{font-size:17px;color:#f5b041;border-bottom:1px solid #30363d;padding-bottom:8px;margin:28px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:space-between}
+.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700;margin-bottom:8px;width:fit-content}
+.live{background:rgba(46,204,113,.15);color:#2ecc71;border:1px solid #2ecc71}
+.soon{background:rgba(245,176,65,.15);color:#f5b041;border:1px solid #f5b041}
+.card h3{margin:0 0 8px;font-size:16px;color:#fff}.card p{font-size:13px;color:#8b949e;line-height:1.45;margin:0 0 14px}
+.card a{color:#58a6ff;text-decoration:none;font-size:13px;font-weight:600}
+.footer{text-align:center;padding:28px 18px;color:#8b949e;font-size:12px;border-top:1px solid #30363d;margin-top:40px}
+</style>
 </head>
 <body>
-
 <div class="header">
-    <h1>Bimbo Chain ($BMC) Ecosystem Hub</h1>
-    <p>Explore official infrastructure, wallets, merchant plugins, and independent apps built on the Single-Asset Layer-1 Non-EVM Blockchain.</p>
-    <a class="submit-btn" id="link-tg" href="#" target="_blank">+ Submit Your Project / Apply for Builder Liquidity</a>
+  <h1>Bimbo Chain ($BMC) Ecosystem Hub</h1>
+  <p>Official infrastructure, wallets, merchant plugins, and decentralized tools on our Single-Asset Layer-1 Non-EVM Blockchain.</p>
+  <a class="submit-btn" id="link-tg" href="#" target="_blank">+ Submit Your Project / Apply for Builder Liquidity</a>
 </div>
-
 <div class="container">
-    <div class="section-title">Core Infrastructure & Wallets</div>
-    <div class="grid">
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • OFFICIAL</span>
-                <h3>BimboWallet (Web & Android)</h3>
-                <p>Non-custodial client-side wallet with built-in mobile cloud mining and SuperNode management.</p>
-            </div>
-            <a href="https://bimbochain.com" target="_blank">Launch Wallet →</a>
-        </div>
-
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • EXPLORER</span>
-                <h3>BimboScan Mainnet Explorer</h3>
-                <p>Real-time block height, distributed supply, active SuperNodes, and transaction lookup.</p>
-            </div>
-            <a href="https://bimboscan.com" target="_blank">Open Explorer →</a>
-        </div>
-       
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • MINING</span>
-                <h3>GPU/CPU Miner & Community Node</h3>
-                <p>OpenCL GPU miner with CPU/RAM fallback (BimboHash) and zero-collateral full validator node.</p>
-            </div>
-            <a id="link-node" href="#" target="_blank">View on GitHub →</a>
-        </div>
-    </div>
-
-    <div class="section-title">Developer Tools & Commerce Integrations</div>
-    <div class="grid">
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • SDK</span>
-                <h3>Multi-Language SDK (Python, JS, PHP)</h3>
-                <p>Offline bm2c key generation, local transaction signing, Escrow, Subscriptions, and Blockchain Notary.</p>
-            </div>
-            <a id="link-docs" href="#" target="_blank">Read Documentation →</a>
-        </div>
-
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • E-COMMERCE</span>
-                <h3>WooCommerce Plugin & Pay Widget</h3>
-                <p>Accept native $BMC payments directly in WordPress stores or any HTML website with zero third-party fees.</p>
-            </div>
-            <a id="link-sdk" href="#" target="_blank">Get Plugins →</a>
-        </div>
-
-        <div class="card">
-            <div>
-                <span class="badge soon">IN DEVELOPMENT</span>
-                <h3>Bimbo AI & Commercial API Portal</h3>
-                <p>Upcoming standalone SaaS portal offering 14 AI & API endpoints powered by BTC & discounted $BMC credits.</p>
-            </div>
-            <a id="link-x" href="#" target="_blank">Follow Updates on X →</a>
-        </div>
-             <div class="card">
-            <div>
-                <span class="badge live">LIVE • NO-CODE COMMERCE</span>
-                <h3>Payment QR & Tip Button Generator</h3>
-                <p>Generate scannable $BMC payment QR codes and embeddable HTML tip/checkout buttons in seconds with zero coding.</p>
-            </div>
-            <a href="payment_link.html" target="_blank">Create Payment QR →</a>
-        </div>
- 
-    </div>
-
-    <div class="section-title">Security & Cold Storage Tools</div>
-    <div class="grid">
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • COLD STORAGE</span>
-                <h3>Offline Paper Wallet Generator</h3>
-                <p>100% client-side cold storage generator with printable bm2c public and private QR codes. Runs completely offline for maximum security.</p>
-            </div>
-            <a href="paper_wallet.html" target="_blank">Generate Paper Wallet →</a>
-        </div>
-
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • CRYPTOGRAPHY</span>
-                <h3>Sign & Verify Message</h3>
-                <p>Cryptographically sign and verify text messages using your bm2c address (SECP256k1) to prove ownership without exposing private keys.</p>
-            </div>
-            <a href="sign_message.html" target="_blank">Open Signer Tool →</a>
-        </div>
-                <div class="card">
-            <div>
-                <span class="badge live">LIVE • PROOF OF EXISTENCE</span>
-                <h3>Web Blockchain Notary</h3>
-                <p>Certify and verify any file's SHA-256 fingerprint on Bimbo Chain Mainnet without uploading the file to any server.</p>
-            </div>
-            <a href="notary.html" target="_blank">Open Notary Tool →</a>
-        </div>
-                <div class="card">
-            <div>
-                <span class="badge live">LIVE • TRUSTLESS AUDIT</span>
-                <h3>Independent Network Auditor</h3>
-                <p>Verify Mainnet supply cap (21M max), block hash continuity, and fixed emission rules live in your browser with JSON export.</p>
-            </div>
-            <a href="auditor.html" target="_blank">Run Live Audit →</a>
-        </div>
-
-             <div class="card">
-            <div>
-                <span class="badge live">LIVE • GIFTING</span>
-                <h3>Crypto Gift Card Generator</h3>
-                <p>Create printable $BMC gift vouchers with deposit and redeem QR codes plus live Mainnet balance check.</p>
-            </div>
-            <a href="gift_card.html" target="_blank">Create Gift Card →</a>
-        </div>
-
-        <div class="card">
-            <div>
-                <span class="badge live">LIVE • INVOICING</span>
-                <h3>On-Chain Invoice Generator</h3>
-                <p>Generate printable PDF/web invoices with $BMC payment QR codes and live Mainnet payment verification.</p>
-            </div>
-            <a href="invoice_generator.html" target="_blank">Create Invoice →</a>
-        </div>
-
-                <div class="card">
-            <div>
-                <span class="badge live">LIVE • HARDWARE & NFC</span>
-                <h3>DIY Physical & NFC Hardware Card</h3>
-                <p>Generate a printable $BMC hardware card and write your bm2c Tap-to-Pay URI onto any physical NFC card from your phone.</p>
-            </div>
-            <a href="nfc_card.html" target="_blank">Create NFC Card →</a>
-        </div>
-      
- <!-- Card 1: Instant Zero-Key P2P Chat -->
-<div class="card">
-    <div class="card-header">
-        <span class="badge live">● LIVE</span>
-        <span class="tag">P2P Chat</span>
-    </div>
-    <h3>⚡ Instant SECP256k1 P2P Chat</h3>
-    <p>Direct browser-to-browser live wallet chat encrypted with ephemeral SECP256k1 keys + SHA-256 verification. Zero servers, zero fees, no private key needed.</p>
-    <a href="instant_chat.html" class="btn">Launch Live Chat →</a>
+  <div class="section-title">Core Infrastructure & Wallets</div>
+  <div class="grid">
+    <div class="card"><div><span class="badge live">LIVE • OFFICIAL</span><h3>BimboWallet (Web & Android)</h3><p>Non-custodial wallet with built-in mobile cloud mining and SuperNode controls.</p></div><a id="link-web" href="#" target="_blank">Launch Wallet →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • EXPLORER</span><h3>BimboScan Mainnet Explorer</h3><p>Real-time block height, distributed supply, active SuperNodes, and TX lookup.</p></div><a id="link-scan" href="#" target="_blank">Open Explorer →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • MINING</span><h3>GPU/CPU Miner & Community Node</h3><p>OpenCL GPU miner with CPU/RAM fallback (BimboHash) and zero-collateral validator node.</p></div><a id="link-node" href="#" target="_blank">View on GitHub →</a></div>
+  </div>
+  <div class="section-title">Developer Tools & Commerce</div>
+  <div class="grid">
+    <div class="card"><div><span class="badge live">LIVE • SDK</span><h3>Multi-Language SDK (Python, JS, PHP)</h3><p>Offline bm2c keys, local signing, Escrow, Subscriptions, and Blockchain Notary.</p></div><a id="link-docs" href="#" target="_blank">Read Docs →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • E-COMMERCE</span><h3>WooCommerce & Pay Widget</h3><p>Accept native $BMC payments in WordPress or any HTML site with zero third-party fees.</p></div><a id="link-sdk" href="#" target="_blank">Get Plugins →</a></div>
+    <div class="card"><div><span class="badge soon">IN DEVELOPMENT</span><h3>Bimbo AI & Commercial API</h3><p>Upcoming standalone SaaS portal with 14 AI endpoints powered by BTC & discounted $BMC.</p></div><a id="link-x" href="#" target="_blank">Follow on X →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • COMMERCE</span><h3>Payment QR & Tip Button</h3><p>Generate scannable $BMC payment QR codes and HTML checkout buttons in seconds.</p></div><a href="payment_link.html" target="_blank">Create Payment QR →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • MERCHANTS</span><h3>Partner Badges & Live Widgets</h3><p>Copy-paste "We Accept $BMC" badges and live Mainnet block height tickers for websites.</p></div><a href="widgets.html" target="_blank">Get HTML Badges →</a></div>
+  </div>
+  <div class="section-title">Security, Privacy & Cold Storage Tools</div>
+  <div class="grid">
+    <div class="card"><div><span class="badge live">LIVE • COLD STORAGE</span><h3>Offline Paper Wallet</h3><p>100% client-side printable bm2c public and private QR generator.</p></div><a href="paper_wallet.html" target="_blank">Generate Wallet →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • CRYPTOGRAPHY</span><h3>Sign & Verify Message</h3><p>Sign and verify text messages using SECP256k1 without exposing private keys.</p></div><a href="sign_message.html" target="_blank">Open Signer →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • NOTARY</span><h3>Web Blockchain Notary</h3><p>Certify and verify any file's SHA-256 fingerprint on Mainnet with zero uploads.</p></div><a href="notary.html" target="_blank">Open Notary →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • AUDIT</span><h3>Independent Network Auditor</h3><p>Verify 21M supply cap, block continuity, and emission rules live in browser.</p></div><a href="auditor.html" target="_blank">Run Live Audit →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • GIFTING</span><h3>Crypto Gift Card Generator</h3><p>Create printable $BMC gift vouchers with QR codes and live balance check.</p></div><a href="gift_card.html" target="_blank">Create Gift Card →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • INVOICING</span><h3>On-Chain Invoice Generator</h3><p>Generate printable PDF/web invoices with $BMC QR codes and payment check.</p></div><a href="invoice_generator.html" target="_blank">Create Invoice →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • NFC CARD</span><h3>DIY Physical & NFC Card</h3><p>Write your bm2c Tap-to-Pay URI onto any physical NFC card from your phone.</p></div><a href="nfc_card.html" target="_blank">Create NFC Card →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • P2P CHAT</span><h3>Instant SECP256k1 P2P Chat</h3><p>Zero-key live wallet-to-wallet encrypted chat + SHA-256 verification. Zero fees.</p></div><a href="instant_chat.html" target="_blank">Launch Live Chat →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • VAULT</span><h3>SECP256k1 Time-Capsule Vault</h3><p>Encrypt secret messages on Elliptic Curve + BimboHash with 0.001 BMC seal.</p></div><a href="time_capsule.html" target="_blank">Open Vault →</a></div>
+    <div class="card"><div><span class="badge live">LIVE • MESSAGING</span><h3>Bimbo Dead-Drop Messaging</h3><p>End-to-end SECP256k1 + BimboHash encrypted messaging with optional 0.001 BMC ping.</p></div><a href="dead_drop.html" target="_blank">Launch Dead-Drop →</a></div>
+  </div>
 </div>
-
-<!-- Card 2: SECP256k1 Time Capsule -->
-<div class="card">
-    <div class="card-header">
-        <span class="badge live">● LIVE</span>
-        <span class="tag">Vault</span>
-    </div>
-    <h3>⏳ SECP256k1 Time-Capsule Vault</h3>
-    <p>Encrypt secret messages or legacy keys on Elliptic Curve + BimboHash with a 0.001 BMC on-chain seal. Valid live today or 10,000+ years later.</p>
-    <a href="time_capsule.html" class="btn">Open Time Capsule →</a>
-</div>
-
-<!-- Card 3: Bimbo Dead-Drop -->
-<div class="card">
-    <div class="card-header">
-        <span class="badge live">● LIVE</span>
-        <span class="tag">Messaging</span>
-    </div>
-    <h3>🕵️ Bimbo Dead-Drop Messaging</h3>
-    <p>End-to-end SECP256k1 + BimboHash encrypted wallet messaging with optional 0.001 BMC Mainnet ping. Zero chat servers.</p>
-    <a href="dead_drop.html" class="btn">Launch Dead-Drop →</a>
-</div>
-
-<!-- Card 4: Partner Badges & Live Widgets -->
-<div class="card">
-    <div class="card-header">
-        <span class="badge live">● LIVE</span>
-        <span class="tag">Merchants</span>
-    </div>
-    <h3>🏷️ Partner Badges & Live Widgets</h3>
-    <p>Copy-paste "We Accept $BMC" merchant badges and auto-updating Mainnet block height tickers for any website or store.</p>
-    <a href="widgets.html" class="btn">Get HTML Badges →</a>
-</div>
-
-    </div>
-</div>
-
 <div class="footer">
-    Bimbo Chain Network ($BMC) • Open-Source Neutral Layer-1 Infrastructure • <a href="https://bimbochain.com" style="color:#f5b041;">bimbochain.com</a>
-    <p style="max-width: 780px; margin: 12px auto 0 auto; font-size: 11px; color: #6e7681; line-height: 1.5;">
-        Disclaimer: Bimbo Chain ($BMC) is a neutral, open-source Layer-1 protocol. Third-party applications, games, and merchant integrations built using the public SDK operate independently under their respective owners' sole responsibility. Always verify on-chain proofs and do your own research (DYOR) before interacting with external platforms.
-    </p>
+  Bimbo Chain Network ($BMC) • Open-Source Neutral Layer-1 Infrastructure
+  <p style="max-width:760px;margin:10px auto 0;font-size:11px;color:#6e7681">Disclaimer: Bimbo Chain ($BMC) is a neutral, open-source Layer-1 protocol. Third-party apps built with the SDK operate independently under their owners' sole responsibility.</p>
 </div>
-
-
 <script>
-    const GH = ["https://github", "com"].join(".") + "/bimbochainnetwork-gif/";
-    document.getElementById("link-tg").href = ["https://t", "me"].join(".") + "/bimbocoinbmc";
-    document.getElementById("link-node").href = GH + "BimboChain-Node-Miner";
-    document.getElementById("link-sdk").href = GH + "BimboChain-Developer-SDK";
-    document.getElementById("link-docs").href = ["https://bimbochainnetwork-gif", "github", "io"].join(".") + "/BimboChain-Developer-SDK/";
-    document.getElementById("link-x").href = ["https://x", "com"].join(".") + "/bimbocoinBMC";
+const GH = ["https://github","com"].join(".") + "/bimbochainnetwork-gif/";
+document.getElementById("link-web").href = ["https://bimbochain","com"].join(".");
+document.getElementById("link-scan").href = ["https://bimboscan","com"].join(".");
+document.getElementById("link-tg").href = ["https://t","me"].join(".") + "/bimbocoinbmc";
+document.getElementById("link-node").href = GH + "BimboChain-Node-Miner";
+document.getElementById("link-sdk").href = GH + "BimboChain-Developer-SDK";
+document.getElementById("link-docs").href = ["https://bimbochainnetwork-gif","github","io"].join(".") + "/BimboChain-Developer-SDK/";
+document.getElementById("link-x").href = ["https://x","com"].join(".") + "/bimbocoinBMC";
 </script>
-
 </body>
 </html>

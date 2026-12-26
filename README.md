@@ -11,6 +11,7 @@ Build applications, payment gateways, bots, and tools on top of **Bimbo Chain** 
 - **Transaction Timestamp Window:** `±300 seconds`
 - **Ecosystem Hub & Apps Directory:** [Bimbo Chain Ecosystem Hub](https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/ecosystem.html)
 - **Live Developer Docs:** https://bimbochainnetwork-gif.github.io/BimboChain-Developer-SDK/
+- **[Partner Badges & Live Widgets](widgets.html)** — Embeddable HTML "We Accept $BMC" badges & live block tickers
 
 ---
 

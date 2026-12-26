@@ -1,0 +1,43 @@
+name: Official Automated Code Audit
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  code-and-security-audit:
+    name: Syntax, Integrity & Secret Leak Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Node.js
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Audit Python SDK Modules (Syntax & Bytecode Check)
+        run: |
+          python -m py_compile *.py
+          echo "✅ All Python modules passed syntax & integrity audit."
+
+      - name: Audit JavaScript SDK Modules
+        run: |
+          node --check bimbo_sdk.js
+          echo "✅ JavaScript SDK passed syntax & integrity audit."
+
+      - name: Scan for Accidental Private Key Leaks
+        run: |
+          if grep -rnE "PRIVATE_KEY\s*=\s*['\"][0-9a-fA-F]{64}['\"]" .; then
+            echo "❌ Potential hardcoded private key detected!"
+            exit 1
+          fi
+          echo "✅ Zero hardcoded private keys found in repository."

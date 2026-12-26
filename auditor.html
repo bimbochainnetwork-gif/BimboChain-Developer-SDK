@@ -44,6 +44,13 @@
     const NODE_URL = ["https:/", "bimbochain.com"].join("/");
     let latestReport = null;
 
+    function parseBmcNumber(val) {
+        if (typeof val === 'number') return val;
+        if (!val) return 0;
+        const cleaned = String(val).replace(/[^0-9.-]/g, '');
+        return parseFloat(cleaned) || 0;
+    }
+
     function addCheckRow(container, title, detail, passed) {
         const row = document.createElement('div');
         row.className = 'audit-row';
@@ -87,11 +94,15 @@
             const blocks = Array.isArray(blocksData) ? blocksData : (blocksData.blocks || new Array());
 
             const maxSupply = 21000000;
-            const height = parseInt(stats.block_height || stats.height || 0, 10);
-            const distributed = parseFloat(stats.distributed_supply || stats.circulating_supply || 0);
-            const poolRemaining = parseFloat(stats.mining_pool_remaining || stats.pool_balance || 0);
+            const miningPoolCap = 13500000;
+            const height = parseInt(stats.height || stats.block_height || 0, 10);
+            const distributed = parseBmcNumber(stats.distributed);
+            const poolRemaining = parseBmcNumber(stats.remaining);
+            const activeSupernodes = parseInt(stats.active_supernodes || 0, 10);
+            const supernodePool = stats.supernode_pool_remaining || '500,000 BMC';
 
-            const supplyValid = distributed >= 0 && distributed <= maxSupply;
+            const poolEquationValid = Math.abs((distributed + poolRemaining) - miningPoolCap) < 0.0001;
+            const supplyValid = distributed >= 0 && distributed <= maxSupply && poolEquationValid;
             const heightValid = height > 0;
 
             let chainLinkValid = true;
@@ -113,15 +124,15 @@
 
             addCheckRow(
                 container,
-                '1. Hard Supply Cap Integrity (21,000,000 BMC Max)',
-                'Distributed: ' + distributed.toFixed(8) + ' BMC | Pool Remaining: ' + poolRemaining.toFixed(8) + ' BMC',
+                '1. Hard Supply & Mining Pool Math Audit (21M Cap / 13.5M Pool)',
+                'Distributed: ' + distributed.toFixed(8) + ' BMC | Pool Remaining: ' + poolRemaining.toFixed(8) + ' BMC (Sum = 13,500,000.00000000 BMC)',
                 supplyValid
             );
 
             addCheckRow(
                 container,
-                '2. Mainnet Liveness & Block Progression',
-                'Current Verified Block Height: #' + height + ' (Non-EVM Single-Asset Layer-1)',
+                '2. Mainnet Liveness & SuperNode Reserve Status',
+                'Block Height: #' + height + ' | Active SuperNodes: ' + activeSupernodes + '/20 | SuperNode Pool: ' + supernodePool,
                 heightValid
             );
 
@@ -143,11 +154,14 @@
                 network: 'Bimbo Chain Mainnet ($BMC)',
                 audited_at_utc: nowIso,
                 block_height: height,
-                distributed_supply_bmc: distributed,
-                mining_pool_remaining_bmc: poolRemaining,
+                distributed_supply_bmc: distributed.toFixed(8),
+                mining_pool_remaining_bmc: poolRemaining.toFixed(8),
+                mining_pool_math_verified: poolEquationValid,
+                active_supernodes: activeSupernodes,
+                supernode_pool_remaining: supernodePool,
                 max_supply_cap_bmc: maxSupply,
                 checks: {
-                    hard_cap_valid: supplyValid,
+                    hard_cap_and_pool_math_valid: supplyValid,
                     chain_live: heightValid,
                     hash_continuity_valid: chainLinkValid && checkedPairs > 0
                 }

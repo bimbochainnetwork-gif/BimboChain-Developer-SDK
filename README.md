@@ -1,3 +1,4 @@
+[![Official Automated Code Audit](https://github.com/bimbochainnetwork-gif/BimboChain-Developer-SDK/actions/workflows/auto-audit.yml/badge.svg)](https://github.com/bimbochainnetwork-gif/BimboChain-Developer-SDK/actions/workflows/auto-audit.yml)
 
  # Bimbo Chain ($BMC) — Official Python & JavaScript SDK + Developer API
 

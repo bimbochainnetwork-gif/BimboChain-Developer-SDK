@@ -151,6 +151,18 @@ Import the ready-made Postman collection to test all REST API endpoints in one c
 ### Standard Aggregator Metadata (`coin_metadata.json`)
 Machine-readable JSON specification containing official `$BMC` supply, consensus, RPC, explorer, and social links for crypto data aggregators and exchanges.
 
+### Live Web Tools (100% Client-Side)
+- **[Ecosystem Hub](ecosystem.html)** — Central directory of all live apps, wallets & tools
+- **[Independent Network Auditor](auditor.html)** — Live Mainnet supply cap & block hash verification
+- **[Web Blockchain Notary](notary.html)** — Client-side SHA-256 Proof-of-Existence with $BMC burn
+- **[Offline Paper Wallet](paper_wallet.html)** — Printable cold storage bm2c generator
+- **[Cryptographic Message Signer](sign_message.html)** — SECP256k1 message signing & verification
+- **[Payment QR & Tip Button](payment_link.html)** — No-code QR & HTML checkout button generator
+- **[Crypto Gift Card Generator](gift_card.html)** — Printable $BMC gift vouchers with live balance check
+- **[On-Chain Invoice Generator](invoice_generator.html)** — Printable PDF/web invoices with live payment check
+- **[DIY Physical & NFC Card](nfc_card.html)** — Non-custodial Tap-to-Pay & Cold Card generator
+
+
 ## 3. REST API Reference
 
 | Endpoint | Method | Parameters / JSON Body | Description |

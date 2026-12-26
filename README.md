@@ -191,7 +191,14 @@ Because individual miners accumulate small fractions of $BMC over long periods, 
 > **Developer Best Practice (Withdraw Batching):** To optimize the fixed `0.00010000 BMC` network transaction fee, track micro-rewards in your app's local database and trigger an on-chain `send_bmc()` payout once a user reaches a minimum withdrawal threshold (e.g., `0.005 BMC`).
 
 ### Builder Liquidity Packages (Direct $BMC Allocation)
-Because whole $BMC coins are scarce on the open market during the early organic mining phase, verified developers, game studios, and merchants building on Bimbo Chain can acquire **Builder Liquidity Packages** (whole $BMC allocations) directly from the core development fund to bootstrap their reward pools and user onboarding.
+
+Because whole $BMC coins are scarce on the open market during the early organic mining phase (while the 13,500,000 BMC Mining Pool remains 100% locked for miners), verified developers, game studios, and merchants building on Bimbo Chain can acquire **Builder Liquidity Packages** from a dedicated **500,000 BMC Ecosystem Builder Reserve**.
+
+- **Reference Allocation Rate:** **$10 USD per 1 $BMC**
+- **Package Tiers:** Minimum **10 BMC ($100)** up to a strict anti-whale cap of **1,000 BMC ($10,000)** per verified project
+- **Use of Proceeds:** 100% reinvested into core Mainnet infrastructure, node operations, AI/API development, and upcoming exchange listings
+- **Official Contact for Builder Packages:** Reach out via Telegram (`https://t.me/bimbocoinbmc`), X (`https://x.com/bimbocoinBMC`), or our Bitcointalk thread with a link to your project or GitHub prototype.
+
 
 - **Official Contact for Builder Packages & Grants:** Reach out via our official Telegram (`https://t.me/bimbocoinbmc`), X (`https://x.com/bimbocoinBMC`), or Bitcointalk thread with a link to your project or GitHub prototype.
 

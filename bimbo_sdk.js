@@ -8,6 +8,7 @@ const bs58 = require("bs58");
 const ec = new EC("secp256k1");
 const DEFAULT_NODE_URL = "https://bimbochain.com";
 const TX_FEE_BMC = 0.00010000;
+const BASE58_REGEX = /^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/;
 
 function hexToWordArray(hex) {
     return CryptoJS.enc.Hex.parse(hex);
@@ -37,6 +38,11 @@ function deriveAddressFromPublicKey(publicKey128Hex) {
     return "bm2c" + b58.slice(1, 36);
 }
 
+function isValidAddress(address) {
+    if (typeof address !== "string") return false;
+    return BASE58_REGEX.test(address.trim());
+}
+
 class BimboWalletJS {
     /**
      * Generates a new bm2c wallet locally or restores from an existing private key hex.
@@ -49,7 +55,6 @@ class BimboWalletJS {
             this.keyPair = ec.genKeyPair();
         }
         this.privateKey = this.keyPair.getPrivate("hex").padStart(64, "0");
-        // Uncompressed public key without 0x04 prefix (64 bytes = 128 hex chars, matching Python ecdsa)
         const pubUncompressed = this.keyPair.getPublic(false, "hex");
         this.publicKey = pubUncompressed.slice(2);
         this.address = deriveAddressFromPublicKey(this.publicKey);
@@ -59,15 +64,16 @@ class BimboWalletJS {
      * Signs a transaction locally for Mainnet broadcast.
      */
     signTransaction(toAddress, amountBmc, timestamp = null) {
-        if (!toAddress.startsWith("bm2c")) {
-            throw new Error("Recipient address must start with 'bm2c'");
+        if (!isValidAddress(toAddress)) {
+            throw new Error("Invalid recipient address format (must be valid bm2c address)");
         }
         if (amountBmc <= 0) {
             throw new Error("Amount must be greater than 0");
         }
 
         const ts = timestamp || Math.floor(Date.now() / 1000);
-        const msg = `SEND:${this.address}:${toAddress}:${amountBmc}:${ts}`;
+        const cleanTo = toAddress.trim();
+        const msg = `SEND:${this.address}:${cleanTo}:${amountBmc}:${ts}`;
         const msgHash = CryptoJS.SHA256(msg).toString(CryptoJS.enc.Hex);
 
         const sigObj = this.keyPair.sign(msgHash, { canonical: true });
@@ -78,7 +84,7 @@ class BimboWalletJS {
             public_key: this.publicKey,
             signature: rHex + sHex,
             timestamp: ts,
-            to: toAddress,
+            to: cleanTo,
             amount: amountBmc
         };
     }
@@ -107,9 +113,10 @@ class BimboClientJS {
         this.nodeUrl = nodeUrl.replace(/\/$/, "");
     }
 
-    /**
-     * Verifies a cryptographic message signature against a bm2c address (offline, zero RPC needed).
-     */
+    static isValidAddress(address) {
+        return isValidAddress(address);
+    }
+
     static verifyMessage(address, message, publicKeyHex, signatureHex) {
         try {
             const derived = deriveAddressFromPublicKey(publicKeyHex);
@@ -126,12 +133,9 @@ class BimboClientJS {
         }
     }
 
-    /**
-     * Generates a standard payment URI for QR codes and wallet links.
-     */
     static generatePaymentUri(toAddress, amountBmc = null, label = null) {
-        if (!toAddress || !toAddress.startsWith("bm2c")) {
-            throw new Error("Address must start with 'bm2c'");
+        if (!isValidAddress(toAddress)) {
+            throw new Error("Invalid bm2c address");
         }
         let uri = `bimbochain:${toAddress.trim()}`;
         const params = [];
@@ -147,9 +151,6 @@ class BimboClientJS {
         return uri;
     }
 
-    /**
-     * Converts any file SHA-256 hex digest into its deterministic bm2c Notary Proof address.
-     */
     static sha256ToNotaryAddress(fileSha256Hex) {
         const cleanHash = fileSha256Hex.trim().toLowerCase();
         if (!/^[0-9a-f]{64}$/.test(cleanHash)) {
@@ -161,9 +162,6 @@ class BimboClientJS {
         return "bm2c" + b58.slice(1, 36);
     }
 
-    /**
-     * Provably Fair HMAC-SHA256 random roll generator for games & raffles.
-     */
     static provablyFairRoll(serverSeed, clientSeed, nonce, maxRoll = 100) {
         const payload = `${clientSeed}:${nonce}`;
         const hmacHex = CryptoJS.HmacSHA256(payload, serverSeed).toString(CryptoJS.enc.Hex);
@@ -188,7 +186,22 @@ class BimboClientJS {
         return await res.json();
     }
 
+    async getBlockRange(fromHeight, toHeight) {
+        const res = await fetch(`${this.nodeUrl}/api/blocks?from=${Number(fromHeight)}&to=${Number(toHeight)}`);
+        if (!res.ok) throw new Error("Failed to fetch block range");
+        return await res.json();
+    }
+
+    async getNetworkPeers() {
+        const res = await fetch(`${this.nodeUrl}/api/peers`);
+        if (!res.ok) throw new Error("Failed to fetch active peers");
+        return await res.json();
+    }
+
     async getWalletState(address) {
+        if (!isValidAddress(address)) {
+            throw new Error("Invalid bm2c address");
+        }
         const res = await fetch(`${this.nodeUrl}/api/wallet/state?address=${encodeURIComponent(address.trim())}`);
         if (!res.ok) throw new Error("Failed to fetch wallet state");
         const data = await res.json();
@@ -203,6 +216,16 @@ class BimboClientJS {
     async checkOrderPayment(orderAddress, expectedBmc) {
         const state = await this.getWalletState(orderAddress);
         return state.balance >= expectedBmc;
+    }
+
+    async waitForConfirmation(orderAddress, expectedBmc, timeoutSeconds = 300, pollIntervalSeconds = 10) {
+        const deadline = Date.now() + timeoutSeconds * 1000;
+        while (Date.now() < deadline) {
+            const paid = await this.checkOrderPayment(orderAddress, expectedBmc);
+            if (paid) return true;
+            await new Promise((resolve) => setTimeout(resolve, pollIntervalSeconds * 1000));
+        }
+        return false;
     }
 
     async verifyNotaryProof(fileSha256Hex) {
@@ -225,11 +248,24 @@ class BimboClientJS {
         const data = await res.json();
         return { status: res.status, data };
     }
+
+    async batchSendBmc(wallet, recipients, delayMs = 1500) {
+        const results = [];
+        for (const item of recipients) {
+            const res = await this.sendBmc(wallet, item.to, item.amount);
+            results.push({ to: item.to, amount: item.amount, response: res });
+            if (delayMs > 0) {
+                await new Promise((resolve) => setTimeout(resolve, delayMs));
+            }
+        }
+        return results;
+    }
 }
 
 module.exports = {
     BimboWalletJS,
     BimboClientJS,
     deriveAddressFromPublicKey,
+    isValidAddress,
     TX_FEE_BMC
 };

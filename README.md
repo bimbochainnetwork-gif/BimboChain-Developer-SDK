@@ -197,8 +197,6 @@ Because whole $BMC coins are scarce on the open market during the early organic 
 - **Reference Allocation Rate:** **$10 USD per 1 $BMC**
 - **Package Tiers:** Minimum **10 BMC ($100)** up to a strict anti-whale cap of **1,000 BMC ($10,000)** per verified project
 - **Use of Proceeds:** 100% reinvested into core Mainnet infrastructure, node operations, AI/API development, and upcoming exchange listings
-- **Official Contact for Builder Packages:** Reach out via Telegram (`https://t.me/bimbocoinbmc`), X (`https://x.com/bimbocoinBMC`), or our Bitcointalk thread with a link to your project or GitHub prototype.
-
 
 - **Official Contact for Builder Packages & Grants:** Reach out via our official Telegram (`https://t.me/bimbocoinbmc`), X (`https://x.com/bimbocoinBMC`), or Bitcointalk thread with a link to your project or GitHub prototype.
 

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimbo Chain ($BMC) — SECP256k1 Time Capsule & Vault</title>
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+<style>
+body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;padding:18px;margin:0}
+.box{max-width:760px;margin:auto;background:#151a24;border:1px solid #262e3d;border-radius:12px;padding:20px;margin-bottom:18px}
+h1,h2{color:#f5b041;margin:0 0 10px}
+input,textarea{width:100%;box-sizing:border-box;background:#090c10;color:#fff;border:1px solid #2d3748;border-radius:8px;padding:10px;margin:6px 0 12px;font-family:monospace}
+button{background:#f5b041;color:#000;border:none;padding:11px 18px;border-radius:8px;font-weight:700;cursor:pointer}
+.green{background:#2ecc71}.note{color:#94a3b8;font-size:.88rem}
+.out{background:#090c10;border:1px solid #2ecc71;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:.82rem;margin-top:10px;display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <a href="ecosystem.html" style="color:#f5b041;text-decoration:none;font-weight:700">← Ecosystem Hub</a>
+  <h1 style="margin-top:10px">⏳ SECP256k1 Time-Capsule & Eternal Vault</h1>
+  <p class="note">Encrypt messages with Elliptic Curve (SECP256k1) + BimboHash & send <b>0.001 BMC</b> on-chain. Valid live today or 10,000+ years from now.</p>
+</div>
+
+<div class="box">
+  <h2>1. Seal Capsule & Send 0.001 BMC</h2>
+  <label>Your Private Key (Hex - stays 100% local):</label>
+  <input id="sPriv" type="password" placeholder="64-char hex private key">
+  <label>Recipient bm2c Address:</label>
+  <input id="rAddr" placeholder="bm2c...">
+  <label>Recipient Public Key (128-char Hex):</label>
+  <input id="rPub" placeholder="128-char uncompressed public key hex">
+  <label>Unlock Label / Epoch Note (e.g. Live Now, Year 2035, Year 12026):</label>
+  <input id="epoch" value="Open Live or Anytime (Timeless SECP256k1)">
+  <label>Secret Message / Legacy Key:</label>
+  <textarea id="msg" rows="3" placeholder="Write your secret message..."></textarea>
+  <button onclick="sealAndSend()">🔐 Seal Capsule & Broadcast 0.001 BMC</button>
+  <div id="sealOut" class="out"></div>
+</div>
+
+<div class="box">
+  <h2>2. Open Capsule (Live or 10,000 Years Later)</h2>
+  <label>Recipient Private Key (Hex - stays 100% local):</label>
+  <input id="oPriv" type="password" placeholder="Your 64-char private key hex">
+  <label>Paste Sealed Capsule JSON:</label>
+  <textarea id="capIn" rows="4" placeholder='{"v":"BMC-CAPSULE-1",...}'></textarea>
+  <button class="green" onclick="openCapsule()">🔓 Decrypt & Verify BimboHash</button>
+  <div id="openOut" class="out"></div>
+</div>
+
+<script>
+const ec = new elliptic.ec("secp256k1");
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+function b58encode(hex) {
+  let bytes = [];
+  for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
+  let digits =;
+  for (let b of bytes) {
+    let carry = b;
+    for (let j = 0; j < digits.length; j++) { carry += digits[j] << 8; digits[j] = carry % 58; carry = (carry / 58) | 0; }
+    while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+  }
+  return digits.reverse().map(d => B58[d]).join("");
+}
+
+function pubToBm2c(pub128) {
+  const sha = CryptoJS.SHA256(CryptoJS.enc.Hex.parse("04" + pub128)).toString();
+  const rip = CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(sha)).toString();
+  const ver = "16" + rip;
+  const chk = CryptoJS.SHA256(CryptoJS.SHA256(CryptoJS.enc.Hex.parse(ver))).toString().slice(0, 8);
+  return "bm2c" + b58encode(ver + chk).slice(1, 36);
+}
+
+async function sealAndSend() {
+  try {
+    const priv = document.getElementById("sPriv").value.trim().toLowerCase();
+    const toAddr = document.getElementById("rAddr").value.trim();
+    const rPub = document.getElementById("rPub").value.trim().toLowerCase();
+    const epoch = document.getElementById("epoch").value.trim();
+    const plain = document.getElementById("msg").value;
+    if (pubToBm2c(rPub) !== toAddr) throw new Error("Recipient Public Key does not match bm2c Address!");
+
+    const sender = ec.keyFromPrivate(priv, "hex");
+    const sPub = sender.getPublic(false, "hex").slice(2);
+    const sAddr = pubToBm2c(sPub);
+    const recKey = ec.keyFromPublic("04" + rPub, "hex");
+    const shared = sender.derive(recKey.getPublic()).toString(16).padStart(64, "0");
+    const aesKey = CryptoJS.SHA256("BMC-ECDH:" + shared).toString();
+    const cipher = CryptoJS.AES.encrypt(plain, aesKey).toString();
+    const bimboHash = CryptoJS.RIPEMD160(CryptoJS.SHA256(cipher + epoch)).toString();
+
+    const ts = Math.floor(Date.now() / 1000);
+    const amount = 0.001;
+    const txHash = CryptoJS.SHA256(`SEND:${sAddr}:${toAddr}:${amount}:${ts}`).toString();
+    const sig = sender.sign(txHash, { canonical: true });
+    const sigHex = sig.r.toString("hex").padStart(64, "0") + sig.s.toString("hex").padStart(64, "0");
+
+    const res = await fetch("https://bimbochain.com", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ public_key: sPub, signature: sigHex, timestamp: ts, to: toAddr, amount })
+    });
+    const txRes = await res.json();
+
+    const capsule = JSON.stringify({
+      v: "BMC-CAPSULE-1", from: sAddr, sender_pub: sPub, to: toAddr,
+      epoch, bimbo_hash: bimboHash, cipher, tx_status: txRes
+    });
+    const out = document.getElementById("sealOut");
+    out.style.display = "block";
+    out.textContent = "✅ SEALED & 0.001 BMC SENT! Share this Capsule JSON:\n\n" + capsule;
+  } catch (e) { alert("Error: " + e.message); }
+}
+
+function openCapsule() {
+  try {
+    const priv = document.getElementById("oPriv").value.trim().toLowerCase();
+    const cap = JSON.parse(document.getElementById("capIn").value.trim());
+    const checkHash = CryptoJS.RIPEMD160(CryptoJS.SHA256(cap.cipher + cap.epoch)).toString();
+    if (checkHash !== cap.bimbo_hash) throw new Error("BimboHash integrity check failed!");
+
+    const me = ec.keyFromPrivate(priv, "hex");
+    const senderKey = ec.keyFromPublic("04" + cap.sender_pub, "hex");
+    const shared = me.derive(senderKey.getPublic()).toString(16).padStart(64, "0");
+    const aesKey = CryptoJS.SHA256("BMC-ECDH:" + shared).toString();
+    const plain = CryptoJS.AES.decrypt(cap.cipher, aesKey).toString(CryptoJS.enc.Utf8);
+    if (!plain) throw new Error("Wrong private key for this capsule!");
+
+    const out = document.getElementById("openOut");
+    out.style.display = "block";
+    out.textContent = `✅ VERIFIED (BimboHash: ${checkHash})\nFrom: ${cap.from}\nEpoch: ${cap.epoch}\n\nDecrypted Message:\n${plain}`;
+  } catch (e) { alert("Error: " + e.message); }
+}
+</script>
+</body>
+</html>

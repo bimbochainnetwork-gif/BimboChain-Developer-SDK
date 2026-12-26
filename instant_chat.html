@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimbo Chain ($BMC) — Zero-Key SECP256k1 + SHA-256 P2P Chat</title>
+<style>
+body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;padding:16px;margin:0}
+.box{max-width:760px;margin:auto;background:#151a24;border:1px solid #262e3d;border-radius:12px;padding:18px;margin-bottom:16px}
+h1,h2{color:#f5b041;margin:0 0 8px}
+input,textarea{width:100%;box-sizing:border-box;background:#090c10;color:#fff;border:1px solid #2d3748;border-radius:8px;padding:10px;margin:6px 0 10px;font-family:monospace;font-size:.85rem}
+button{background:#f5b041;color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-right:6px;margin-top:4px}
+.green{background:#2ecc71}.note{color:#94a3b8;font-size:.86rem}
+#chatLog{height:250px;overflow-y:auto;background:#090c10;border:1px solid #262e3d;border-radius:8px;padding:12px;margin-bottom:10px;font-size:.9rem}
+.msg-me{color:#f5b041;margin-bottom:10px}.msg-peer{color:#2ecc71;margin-bottom:10px}.msg-sys{color:#94a3b8;font-style:italic;margin-bottom:10px;font-size:.82rem}
+.sha-tag{display:block;font-family:monospace;font-size:.72rem;color:#64748b;margin-top:2px}
+.status{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.8rem;font-weight:700;background:#1e293b;color:#f5b041}
+</style>
+</head>
+<body>
+<div class="box">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <a href="ecosystem.html" style="color:#f5b041;text-decoration:none;font-weight:700">← Ecosystem Hub</a>
+    <span id="connStatus" class="status">● Disconnected</span>
+  </div>
+  <h1 style="margin-top:10px">⚡ Zero-Key SECP256k1 + SHA-256 P2P Chat</h1>
+  <p class="note">Chat live from one public <b>bm2c</b> address to another using ephemeral <b>SECP256k1 Elliptic Curve</b> session keys + <b>SHA-256</b> verification. <b>Never asks for your wallet private key!</b></p>
+</div>
+
+<div class="box">
+  <h2>Step 1: Enter Your Public bm2c Address Only</h2>
+  <input id="myAddrInput" placeholder="Enter your public bm2c address (e.g. bm2cySYv...)">
+  <button onclick="startSession()">🛡️ Generate Ephemeral SECP256k1 Session</button>
+  <div id="myInfo" class="note" style="margin-top:8px;word-break:break-all"></div>
+</div>
+
+<div class="box" id="connectBox" style="display:none">
+  <h2>Step 2: Direct P2P Handshake (Zero Servers)</h2>
+  <p class="note"><b>Person A:</b> Click "Create P2P Invite" & send the code to Person B. &nbsp;|&nbsp; <b>Person B:</b> Paste Invite, click "Connect / Complete Handshake", send Answer back to A.</p>
+  <button onclick="createOffer()">1. Create P2P Invite (Person A)</button>
+  <textarea id="signalOut" rows="3" readonly placeholder="Your Invite / Answer code will appear here..."></textarea>
+  <textarea id="signalIn" rows="3" placeholder="Paste Peer's Invite or Answer code here..."></textarea>
+  <button class="green" onclick="processSignal()">2. Connect / Complete Handshake</button>
+</div>
+
+<div class="box" id="chatBox" style="display:none">
+  <h2>Step 3: Live Encrypted & SHA-256 Verified Chat (<span id="peerLabel">...</span>)</h2>
+  <div id="chatLog"></div>
+  <div style="display:flex;gap:8px">
+    <input id="msgInput" style="margin:0" placeholder="Type encrypted message..." onkeydown="if(event.key==='Enter')sendLive()">
+    <button class="green" style="margin:0" onclick="sendLive()">Send</button>
+  </div>
+</div>
+
+<script>
+const CDN = "https://cdnjs.cloudflare" + ".com/ajax/libs/";
+const STUN_URL = "stun:stun.l.google" + ".com:19302";
+const B58_RE = /^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/;
+let ec = null, sessionKey = null, sessionPub = "", myAddr = "", peerAddr = "", sharedAes = "";
+let pc = null, dc = null;
+
+function loadScript(src) {
+  return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+}
+
+async function ensureCrypto() {
+  if (ec && window.CryptoJS) return;
+  await loadScript(CDN + "elliptic/6.5.4/elliptic.min.js");
+  await loadScript(CDN + "crypto-js/4.2.0/crypto-js.min.js");
+  ec = new elliptic.ec("secp256k1");
+}
+
+async function startSession() {
+  try {
+    await ensureCrypto();
+    const addr = document.getElementById("myAddrInput").value.trim();
+    if (!B58_RE.test(addr)) throw new Error("Please enter a valid public bm2c address!");
+    myAddr = addr;
+    sessionKey = ec.genKeyPair();
+    sessionPub = sessionKey.getPublic(false, "hex").slice(2);
+    const sessionSha = CryptoJS.SHA256(sessionPub).toString().slice(0, 16);
+    document.getElementById("myInfo").innerHTML = `✅ Public Address: <b>${myAddr}</b><br>🔐 Ephemeral SECP256k1 Session ID (RAM only): <code>${sessionSha}...</code>`;
+    document.getElementById("connectBox").style.display = "block";
+  } catch (e) { alert(e.message); }
+}
+
+function setupPeer() {
+  pc = new RTCPeerConnection({ iceServers: new Array({ urls: STUN_URL }) });
+  pc.onicecandidate = e => {
+    if (!e.candidate && pc.localDescription) {
+      const payload = JSON.stringify({ sdp: pc.localDescription, pub: sessionPub, addr: myAddr });
+      document.getElementById("signalOut").value = btoa(payload);
+    }
+  };
+  pc.ondatachannel = e => { dc = e.channel; bindChannel(); };
+}
+
+function bindChannel() {
+  dc.onopen = () => {
+    document.getElementById("connStatus").textContent = "● LIVE ZERO-KEY SECP256k1 + SHA-256";
+    document.getElementById("connStatus").style.color = "#2ecc71";
+    document.getElementById("chatBox").style.display = "block";
+    document.getElementById("peerLabel").textContent = peerAddr;
+    addLog("sys", "Direct P2P tunnel active with " + peerAddr + " (Wallet private keys untouched)", "");
+  };
+  dc.onmessage = e => {
+    try {
+      const pkt = JSON.parse(e.data);
+      const plain = CryptoJS.AES.decrypt(pkt.cipher, sharedAes).toString(CryptoJS.enc.Utf8);
+      if (!plain) return;
+      const expectedSha = CryptoJS.SHA256(plain + ":" + pkt.ts).toString();
+      if (expectedSha !== pkt.sha256) {
+        addLog("sys", "⚠️ Rejected tampered message (SHA-256 mismatch)!", "");
+        return;
+      }
+      addLog("peer", `${peerAddr.slice(0,10)}...: ${plain}`, `✅ SHA-256 OK: ${expectedSha.slice(0,24)}...`);
+    } catch (_) {}
+  };
+}
+
+async function createOffer() {
+  setupPeer();
+  dc = pc.createDataChannel("bmc-zerokey-secp256k1-chat");
+  bindChannel();
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+}
+
+async function processSignal() {
+  try {
+    const raw = JSON.parse(atob(document.getElementById("signalIn").value.trim()));
+    if (!B58_RE.test(raw.addr)) throw new Error("Invalid peer bm2c address!");
+    peerAddr = raw.addr;
+    const peerKeyObj = ec.keyFromPublic("04" + raw.pub, "hex");
+    const shared = sessionKey.derive(peerKeyObj.getPublic()).toString(16).padStart(64, "0");
+    sharedAes = CryptoJS.SHA256("BMC-ZEROKEY-P2P:" + shared).toString();
+
+    if (raw.sdp.type === "offer") {
+      setupPeer();
+      await pc.setRemoteDescription(new RTCSessionDescription(raw.sdp));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+    } else if (raw.sdp.type === "answer") {
+      await pc.setRemoteDescription(new RTCSessionDescription(raw.sdp));
+    }
+  } catch (e) { alert("Handshake error: " + e.message); }
+}
+
+function sendLive() {
+  const inp = document.getElementById("msgInput");
+  const text = inp.value.trim();
+  if (!text || !dc || dc.readyState !== "open") return;
+  const ts = Math.floor(Date.now() / 1000);
+  const sha256 = CryptoJS.SHA256(text + ":" + ts).toString();
+  const cipher = CryptoJS.AES.encrypt(text, sharedAes).toString();
+  dc.send(JSON.stringify({ cipher, sha256, ts }));
+  addLog("me", `You (${myAddr.slice(0,10)}...): ${text}`, `🔒 SHA-256: ${sha256.slice(0,24)}...`);
+  inp.value = "";
+}
+
+function addLog(who, text, shaLabel) {
+  const log = document.getElementById("chatLog");
+  const div = document.createElement("div");
+  div.className = "msg-" + who;
+  div.textContent = text;
+  if (shaLabel) {
+    const span = document.createElement("span");
+    span.className = "sha-tag";
+    span.textContent = shaLabel;
+    div.appendChild(span);
+  }
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+</script>
+</body>
+</html>

@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -100,27 +101,35 @@
         return res;
     }
 
-    function pubKeyToBm2c(pubHex) {
-        const wordArray = CryptoJS.enc.Hex.parse(pubHex);
-        const sha256 = CryptoJS.SHA256(wordArray);
-        const ripemd160 = CryptoJS.RIPEMD160(sha256).toString(CryptoJS.enc.Hex);
-        const versionedHex = '19' + ripemd160;
-        const firstHash = CryptoJS.SHA256(CryptoJS.enc.Hex.parse(versionedHex));
-        const secondHash = CryptoJS.SHA256(firstHash).toString(CryptoJS.enc.Hex);
-        const checksum = secondHash.substring(0, 8);
-        return base58Encode(hexToBytes(versionedHex + checksum));
+    function sha256Hex(hexData) {
+        return CryptoJS.SHA256(CryptoJS.enc.Hex.parse(hexData)).toString(CryptoJS.enc.Hex);
+    }
+
+    function ripemd160Hex(hexData) {
+        return CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(hexData)).toString(CryptoJS.enc.Hex);
+    }
+
+    function deriveBm2cAddress(pubKey128Hex) {
+        const pubWithPrefix = "04" + pubKey128Hex;
+        const sha = sha256Hex(pubWithPrefix);
+        const rip = ripemd160Hex(sha);
+        const versioned = "16" + rip;
+        const checksum = sha256Hex(sha256Hex(versioned)).slice(0, 8);
+        const b58 = base58Encode(hexToBytes(versioned + checksum));
+        return "bm2c" + b58.slice(1, 36);
     }
 
     function generatePaperWallet() {
         if (typeof elliptic === 'undefined' || typeof CryptoJS === 'undefined') {
-            alert('Crypto libraries are still loading. Please check your internet connection and refresh the page.');
+            alert('Crypto libraries are still loading. Please refresh the page.');
             return;
         }
         const ec = new elliptic.ec('secp256k1');
         const keyPair = ec.genKeyPair();
         const privHex = keyPair.getPrivate('hex').padStart(64, '0');
-        const pubHex = keyPair.getPublic(false, 'hex');
-        const address = pubKeyToBm2c(pubHex);
+        const pubUncompressed = keyPair.getPublic(false, 'hex');
+        const pubKey128 = pubUncompressed.slice(2);
+        const address = deriveBm2cAddress(pubKey128);
 
         document.getElementById('pubAddress').innerText = address;
         document.getElementById('privKey').innerText = privHex;

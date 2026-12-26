@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bimbo Chain ($BMC) — SECP256k1 Encrypted Dead-Drop Chat</title>
+<style>
+body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;padding:18px;margin:0}
+.box{max-width:760px;margin:auto;background:#151a24;border:1px solid #262e3d;border-radius:12px;padding:20px;margin-bottom:18px}
+h1,h2{color:#f5b041;margin:0 0 10px}
+input,textarea{width:100%;box-sizing:border-box;background:#090c10;color:#fff;border:1px solid #2d3748;border-radius:8px;padding:10px;margin:6px 0 12px;font-family:monospace}
+button{background:#f5b041;color:#000;border:none;padding:11px 18px;border-radius:8px;font-weight:700;cursor:pointer;margin-right:8px;margin-top:4px}
+.green{background:#2ecc71}.blue{background:#38bdf8}.note{color:#94a3b8;font-size:.88rem}
+.out{background:#090c10;border:1px solid #2ecc71;padding:12px;border-radius:8px;word-break:break-all;font-family:monospace;font-size:.82rem;margin-top:10px;display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <a href="ecosystem.html" style="color:#f5b041;text-decoration:none;font-weight:700">← Ecosystem Hub</a>
+  <h1 style="margin-top:10px">🕵️ Bimbo Dead-Drop — SECP256k1 Encrypted Chat</h1>
+  <p class="note">Peer-to-peer Elliptic Curve (SECP256k1) + BimboHash encrypted messaging between <b>bm2c</b> wallets. Zero chat servers, zero accounts, optional <b>0.001 BMC</b> on-chain ping.</p>
+</div>
+
+<div class="box">
+  <h2>1. Your Public Contact Card (Share with Peer)</h2>
+  <label>Your Private Key (Hex - stays 100% local in browser):</label>
+  <input id="myPriv" type="password" placeholder="64-char hex private key">
+  <button class="blue" onclick="showContactCard()">🪪 Generate My Public Contact Card</button>
+  <div id="cardOut" class="out"></div>
+</div>
+
+<div class="box">
+  <h2>2. Send Encrypted Message (or Reply)</h2>
+  <label>Peer bm2c Address:</label>
+  <input id="peerAddr" placeholder="bm2c...">
+  <label>Peer Public Key (128-char Hex):</label>
+  <input id="peerPub" placeholder="128-char uncompressed public key hex">
+  <label>Encrypted Message:</label>
+  <textarea id="chatMsg" rows="3" placeholder="Write private end-to-end encrypted message..."></textarea>
+  <button onclick="sendDrop(false)">🔒 Encrypt Message Only (Off-Chain)</button>
+  <button class="green" onclick="sendDrop(true)">⚡ Encrypt + Send 0.001 BMC On-Chain</button>
+  <div id="dropOut" class="out"></div>
+</div>
+
+<div class="box">
+  <h2>3. Decrypt Incoming Message & Auto-Fill Reply</h2>
+  <label>Paste Received Dead-Drop Packet:</label>
+  <textarea id="inPacket" rows="4" placeholder='{"v":"BMC-DROP-1",...}'></textarea>
+  <button class="green" onclick="readDrop()">🔓 Decrypt & Prepare Reply</button>
+  <div id="readOut" class="out"></div>
+</div>
+
+<script>
+const CDN = "https://cdnjs.cloudflare" + ".com/ajax/libs/";
+const API_SEND = "https://bimbochain" + ".com/api/wallet/send";
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+let ec = null;
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+
+async function ensureCrypto() {
+  if (ec && window.CryptoJS) return;
+  await loadScript(CDN + "elliptic/6.5.4/elliptic.min.js");
+  await loadScript(CDN + "crypto-js/4.2.0/crypto-js.min.js");
+  ec = new elliptic.ec("secp256k1");
+}
+
+function b58encode(hex) {
+  const bytes = new Array();
+  for (let i = 0; i < hex.length; i += 2) bytes.push(parseInt(hex.substr(i, 2), 16));
+  const digits = new Array();
+  for (let b of bytes) {
+    let carry = b;
+    for (let j = 0; j < digits.length; j++) {
+      carry += digits[j] << 8;
+      digits[j] = carry % 58;
+      carry = (carry / 58) | 0;
+    }
+    while (carry > 0) {
+      digits.push(carry % 58);
+      carry = (carry / 58) | 0;
+    }
+  }
+  return digits.reverse().map(d => B58[d]).join("");
+}
+
+function pubToBm2c(pub128) {
+  const sha = CryptoJS.SHA256(CryptoJS.enc.Hex.parse("04" + pub128)).toString();
+  const rip = CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(sha)).toString();
+  const ver = "16" + rip;
+  const chk = CryptoJS.SHA256(CryptoJS.SHA256(CryptoJS.enc.Hex.parse(ver))).toString().slice(0, 8);
+  return "bm2c" + b58encode(ver + chk).slice(1, 36);
+}
+
+async function showContactCard() {
+  try {
+    await ensureCrypto();
+    const priv = document.getElementById("myPriv").value.trim().toLowerCase();
+    const me = ec.keyFromPrivate(priv, "hex");
+    const myPub = me.getPublic(false, "hex").slice(2);
+    const myAddr = pubToBm2c(myPub);
+    const out = document.getElementById("cardOut");
+    out.style.display = "block";
+    out.textContent = `Share this safe Public Contact Info with your peer:\n\nbm2c Address:\n${myAddr}\n\nPublic Key (128-char Hex):\n${myPub}`;
+  } catch (e) { alert("Error: " + e.message); }
+}
+
+async function sendDrop(withOnChainPing) {
+  try {
+    await ensureCrypto();
+    const priv = document.getElementById("myPriv").value.trim().toLowerCase();
+    const toAddr = document.getElementById("peerAddr").value.trim();
+    const rPub = document.getElementById("peerPub").value.trim().toLowerCase();
+    const plain = document.getElementById("chatMsg").value;
+    if (!plain) throw new Error("Message cannot be empty!");
+    if (pubToBm2c(rPub) !== toAddr) throw new Error("Peer Public Key does not match bm2c Address!");
+
+    const sender = ec.keyFromPrivate(priv, "hex");
+    const sPub = sender.getPublic(false, "hex").slice(2);
+    const sAddr = pubToBm2c(sPub);
+    const recKey = ec.keyFromPublic("04" + rPub, "hex");
+    const shared = sender.derive(recKey.getPublic()).toString(16).padStart(64, "0");
+    const aesKey = CryptoJS.SHA256("BMC-DEAD-DROP:" + shared).toString();
+    const cipher = CryptoJS.AES.encrypt(plain, aesKey).toString();
+    const ts = Math.floor(Date.now() / 1000);
+    const bimboHash = CryptoJS.RIPEMD160(CryptoJS.SHA256(cipher + ts)).toString();
+
+    let txInfo = "OFF-CHAIN";
+    if (withOnChainPing) {
+      const amount = 0.001;
+      const txHash = CryptoJS.SHA256(`SEND:${sAddr}:${toAddr}:${amount}:${ts}`).toString();
+      const sig = sender.sign(txHash, { canonical: true });
+      const sigHex = sig.r.toString("hex").padStart(64, "0") + sig.s.toString("hex").padStart(64, "0");
+      const res = await fetch(API_SEND, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ public_key: sPub, signature: sigHex, timestamp: ts, to: toAddr, amount })
+      });
+      txInfo = await res.json();
+    }
+
+    const packet = JSON.stringify({
+      v: "BMC-DROP-1", from: sAddr, sender_pub: sPub, to: toAddr,
+      ts, bimbo_hash: bimboHash, cipher, tx: txInfo
+    });
+    const out = document.getElementById("dropOut");
+    out.style.display = "block";
+    out.textContent = "✅ ENCRYPTED PACKET READY (Copy & send via any channel):\n\n" + packet;
+  } catch (e) { alert("Error: " + e.message); }
+}
+
+async function readDrop() {
+  try {
+    await ensureCrypto();
+    const priv = document.getElementById("myPriv").value.trim().toLowerCase();
+    const pkt = JSON.parse(document.getElementById("inPacket").value.trim());
+    const checkHash = CryptoJS.RIPEMD160(CryptoJS.SHA256(pkt.cipher + pkt.ts)).toString();
+    if (checkHash !== pkt.bimbo_hash) throw new Error("BimboHash integrity check failed!");
+
+    const me = ec.keyFromPrivate(priv, "hex");
+    const senderKey = ec.keyFromPublic("04" + pkt.sender_pub, "hex");
+    const shared = me.derive(senderKey.getPublic()).toString(16).padStart(64, "0");
+    const aesKey = CryptoJS.SHA256("BMC-DEAD-DROP:" + shared).toString();
+    const plain = CryptoJS.AES.decrypt(pkt.cipher, aesKey).toString(CryptoJS.enc.Utf8);
+    if (!plain) throw new Error("Wrong private key for this message!");
+
+    document.getElementById("peerAddr").value = pkt.from;
+    document.getElementById("peerPub").value = pkt.sender_pub;
+
+    const out = document.getElementById("readOut");
+    out.style.display = "block";
+    out.textContent = `✅ VERIFIED (BimboHash: ${checkHash})\nFrom: ${pkt.from}\nTime: ${new Date(pkt.ts * 1000).toUTCString()}\n\nDecrypted Message:\n${plain}\n\n(Peer address & public key auto-filled above for instant reply!)`;
+  } catch (e) { alert("Error: " + e.message); }
+}
+</script>
+</body>
+</html>

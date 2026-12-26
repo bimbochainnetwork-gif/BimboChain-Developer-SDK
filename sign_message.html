@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +37,7 @@
     <!-- SIGN SECTION -->
     <div class="card">
         <h2>1. Sign a Message (Prove Ownership)</h2>
-        <label>Your Private Key (Hex)</label>
+        <label>Your Private Key (64-char Hex)</label>
         <input type="password" id="signPrivKey" placeholder="Enter your 64-character hex private key...">
         
         <label>Message to Sign</label>
@@ -52,14 +53,14 @@
         <label>Signer's bm2c Address</label>
         <input type="text" id="verAddress" placeholder="bm2c...">
 
-        <label>Public Key (Hex — provided with signature)</label>
-        <input type="text" id="verPubKey" placeholder="04...">
+        <label>Public Key (128-char Hex)</label>
+        <input type="text" id="verPubKey" placeholder="Paste the 128-char public key...">
 
         <label>Original Message</label>
         <textarea id="verMsg" rows="3" placeholder="Paste the exact message that was signed..."></textarea>
 
-        <label>Signature (DER Hex)</label>
-        <input type="text" id="verSig" placeholder="304402...">
+        <label>Signature (128-char r+s Hex)</label>
+        <input type="text" id="verSig" placeholder="Paste the 128-char hex signature...">
 
         <button class="btn btn-blue" onclick="verifyMessage()">Verify Signature</button>
         <div id="verOutput" class="result"></div>
@@ -99,14 +100,23 @@
         return res;
     }
 
-    function pubKeyToBm2c(pubHex) {
-        const wordArray = CryptoJS.enc.Hex.parse(pubHex);
-        const sha256 = CryptoJS.SHA256(wordArray);
-        const ripemd160 = CryptoJS.RIPEMD160(sha256).toString(CryptoJS.enc.Hex);
-        const versionedHex = '19' + ripemd160;
-        const firstHash = CryptoJS.SHA256(CryptoJS.enc.Hex.parse(versionedHex));
-        const secondHash = CryptoJS.SHA256(firstHash).toString(CryptoJS.enc.Hex);
-        return base58Encode(hexToBytes(versionedHex + secondHash.substring(0, 8)));
+    function sha256Hex(hexData) {
+        return CryptoJS.SHA256(CryptoJS.enc.Hex.parse(hexData)).toString(CryptoJS.enc.Hex);
+    }
+
+    function ripemd160Hex(hexData) {
+        return CryptoJS.RIPEMD160(CryptoJS.enc.Hex.parse(hexData)).toString(CryptoJS.enc.Hex);
+    }
+
+    function deriveBm2cAddress(pubKey128Hex) {
+        const cleanPub = pubKey128Hex.length === 130 && pubKey128Hex.startsWith("04") ? pubKey128Hex.slice(2) : pubKey128Hex;
+        const pubWithPrefix = "04" + cleanPub;
+        const sha = sha256Hex(pubWithPrefix);
+        const rip = ripemd160Hex(sha);
+        const versioned = "16" + rip;
+        const checksum = sha256Hex(sha256Hex(versioned)).slice(0, 8);
+        const b58 = base58Encode(hexToBytes(versioned + checksum));
+        return "bm2c" + b58.slice(1, 36);
     }
 
     function signMessage() {
@@ -116,21 +126,25 @@
                 throw new Error("Crypto libraries are still loading. Please refresh the page.");
             }
             const ec = new elliptic.ec('secp256k1');
-            const privHex = document.getElementById('signPrivKey').value.trim();
+            const privHex = document.getElementById('signPrivKey').value.trim().toLowerCase();
             const msg = document.getElementById('signMsg').value;
             if (!privHex || !msg) throw new Error("Please enter both Private Key and Message.");
 
             const keyPair = ec.keyFromPrivate(privHex, 'hex');
-            const pubHex = keyPair.getPublic(false, 'hex');
-            const address = pubKeyToBm2c(pubHex);
+            const pubUncompressed = keyPair.getPublic(false, 'hex');
+            const pubKey128 = pubUncompressed.slice(2);
+            const address = deriveBm2cAddress(pubKey128);
 
             const payload = "BIMBOCHAIN_SIGNED_MESSAGE:\n" + msg;
             const msgHash = CryptoJS.SHA256(payload).toString(CryptoJS.enc.Hex);
-            const signature = keyPair.sign(msgHash).toDER('hex');
+            const sigObj = keyPair.sign(msgHash, { canonical: true });
+            const rHex = sigObj.r.toString("hex").padStart(64, "0");
+            const sHex = sigObj.s.toString("hex").padStart(64, "0");
+            const signature = rHex + sHex;
 
             out.className = 'result success';
             out.style.display = 'block';
-            out.innerHTML = '<strong>Address:</strong> ' + address + '<br><br><strong>Public Key:</strong> ' + pubHex + '<br><br><strong>Signature:</strong> ' + signature;
+            out.innerHTML = '<strong>Address:</strong> ' + address + '<br><br><strong>Public Key:</strong> ' + pubKey128 + '<br><br><strong>Signature:</strong> ' + signature;
         } catch (e) {
             out.className = 'result error';
             out.style.display = 'block';
@@ -146,21 +160,24 @@
             }
             const ec = new elliptic.ec('secp256k1');
             const expectedAddr = document.getElementById('verAddress').value.trim();
-            const pubHex = document.getElementById('verPubKey').value.trim();
+            const pubInput = document.getElementById('verPubKey').value.trim().toLowerCase();
             const msg = document.getElementById('verMsg').value;
-            const sigHex = document.getElementById('verSig').value.trim();
+            const sigHex = document.getElementById('verSig').value.trim().toLowerCase();
 
-            if (!expectedAddr || !pubHex || !msg || !sigHex) throw new Error("All fields are required.");
+            if (!expectedAddr || !pubInput || !msg || !sigHex) throw new Error("All fields are required.");
+            if (sigHex.length !== 128) throw new Error("Signature must be 128 hex characters (r + s).");
 
-            const derivedAddr = pubKeyToBm2c(pubHex);
+            const pubKey128 = pubInput.length === 130 && pubInput.startsWith("04") ? pubInput.slice(2) : pubInput;
+            const derivedAddr = deriveBm2cAddress(pubKey128);
             if (derivedAddr !== expectedAddr) {
                 throw new Error("Public key does NOT match the provided bm2c address.");
             }
 
-            const key = ec.keyFromPublic(pubHex, 'hex');
+            const key = ec.keyFromPublic("04" + pubKey128, 'hex');
             const payload = "BIMBOCHAIN_SIGNED_MESSAGE:\n" + msg;
             const msgHash = CryptoJS.SHA256(payload).toString(CryptoJS.enc.Hex);
-            const isValid = key.verify(msgHash, sigHex);
+            const sigObj = { r: sigHex.slice(0, 64), s: sigHex.slice(64, 128) };
+            const isValid = key.verify(msgHash, sigObj);
 
             if (isValid) {
                 out.className = 'result success';

@@ -10,7 +10,6 @@ body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;padding:1
 h1,h2{color:#f5b041;margin:0 0 8px}
 input,textarea{width:100%;box-sizing:border-box;background:#090c10;color:#fff;border:1px solid #2d3748;border-radius:8px;padding:10px;margin:6px 0 10px;font-family:monospace;font-size:.85rem}
 button{background:#f5b041;color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-right:6px;margin-top:4px}
-button:disabled{opacity:0.5;cursor:not-allowed}
 .green{background:#2ecc71}.blue{background:#3498db;color:#fff}.note{color:#94a3b8;font-size:.86rem}
 #chatLog{height:250px;overflow-y:auto;background:#090c10;border:1px solid #262e3d;border-radius:8px;padding:12px;margin-bottom:10px;font-size:.9rem}
 .msg-me{color:#f5b041;margin-bottom:10px}.msg-peer{color:#2ecc71;margin-bottom:10px}.msg-sys{color:#94a3b8;font-style:italic;margin-bottom:10px;font-size:.82rem}
@@ -45,7 +44,7 @@ button:disabled{opacity:0.5;cursor:not-allowed}
   <div id="iceStatus" class="note" style="margin-top:6px;color:#2ecc71;font-weight:700"></div>
   <textarea id="signalOut" rows="3" readonly placeholder="Your Invite / Answer code will appear here..."></textarea>
   <textarea id="signalIn" rows="3" placeholder="Paste Peer's Invite or Answer code here..."></textarea>
-  <button id="btnConnect" class="green" onclick="processSignal()">2. Connect / Complete Handshake</button>
+  <button class="green" onclick="processSignal()">2. Connect / Complete Handshake</button>
 </div>
 
 <div class="box" id="chatBox" style="display:none">
@@ -62,7 +61,6 @@ const CDN = "https://cdnjs.cloudflare" + ".com/ajax/libs/";
 const ICE_SERVERS = [
   { urls: "stun:stun.l.google" + ".com:19302" },
   { urls: "stun:stun1.l.google" + ".com:19302" },
-  { urls: "stun:stun2.l.google" + ".com:19302" },
   { urls: "stun:global.stun.twilio" + ".com:3478" }
 ];
 const B58_RE = /^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/;
@@ -106,7 +104,7 @@ function setupPeer() {
   if (pc) { try { pc.close(); } catch(_) {} }
   pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
   isGathering = true;
-  document.getElementById("iceStatus").textContent = "⏳ Generating P2P network routes, please wait 2 seconds...";
+  document.getElementById("iceStatus").textContent = "⏳ Generating P2P routes, wait 2 seconds...";
   document.getElementById("btnCopy").style.display = "none";
 
   const gatherTimer = setTimeout(() => {
@@ -117,18 +115,6 @@ function setupPeer() {
     if (!e.candidate) {
       clearTimeout(gatherTimer);
       finalizeSignalOutput();
-    }
-  };
-
-  pc.onconnectionstatechange = () => {
-    if (pc.connectionState === "connected") {
-      document.getElementById("connStatus").textContent = "● LIVE ZERO-KEY SECP256k1 + SHA-256";
-      document.getElementById("connStatus").style.color = "#2ecc71";
-      document.getElementById("chatBox").style.display = "block";
-      document.getElementById("peerLabel").textContent = peerAddr;
-    } else if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
-      document.getElementById("connStatus").textContent = "● Connection Interrupted (Refresh to retry)";
-      document.getElementById("connStatus").style.color = "#e74c3c";
     }
   };
 
@@ -170,9 +156,9 @@ async function createOffer() {
 
 async function processSignal() {
   try {
-    if (!sessionKey) throw new Error("Please generate your SECP256k1 session in Step 1 first!");
+    if (!sessionKey) throw new Error("Generate your SECP256k1 session in Step 1 first!");
     const inVal = document.getElementById("signalIn").value.trim();
-    if (!inVal) throw new Error("Please paste the peer's code first!");
+    if (!inVal) throw new Error("Paste the peer's code first!");
 
     if (pc && (pc.connectionState === "connected" || (dc && dc.readyState === "open"))) {
       document.getElementById("chatBox").style.display = "block";
@@ -193,7 +179,7 @@ async function processSignal() {
       await pc.setLocalDescription(answer);
     } else if (raw.sdp.type === "answer") {
       if (!pc || pc.signalingState !== "have-local-offer") {
-        throw new Error("Session was reset or already used. Please click '1. Create P2P Invite' again to generate a fresh invite.");
+        throw new Error("Session expired or already used. Click '1. Create P2P Invite' again for a fresh code.");
       }
       await pc.setRemoteDescription(new RTCSessionDescription(raw.sdp));
       document.getElementById("iceStatus").textContent = "⏳ Connecting to peer...";

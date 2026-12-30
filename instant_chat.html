@@ -98,7 +98,6 @@ button:active{transform:scale(0.98)}
   </div>
   <audio id="remoteRadioAudio" autoplay style="display:none"></audio>
 </div>
-
 <div class="box" id="deadDropBox" style="display:none">
   <h2>📦 NASA Dead-Drop & 🖼️ CIA Image Steganography</h2>
   <p class="note"><b>1. Offline Dead-Drop:</b> Seal encrypted capsule with Peer's Session PubKey.</p>
@@ -124,6 +123,7 @@ button:active{transform:scale(0.98)}
   <div id="stegoResult" class="note" style="margin-top:8px;color:#f5b041;word-break:break-all"></div>
   <canvas id="stegoCanvas" style="display:none"></canvas>
 </div>
+
 <script>
 const CDN = "https://cdnjs.cloudflare" + ".com/ajax/libs/";
 const ICE_SERVERS = [
@@ -148,8 +148,6 @@ async function ensureCrypto() {
   await loadScript(CDN + "crypto-js/4.2.0/crypto-js.min.js");
   ec = new elliptic.ec("secp256k1");
 }
-
-// --- BIMBOHASH MULTI-ROUND KDF ---
 function bimboHash(inputHex, saltStr) {
   let state = CryptoJS.SHA512(inputHex + ":BIMBOHASH-V1:" + saltStr).toString();
   for (let i = 0; i < 12; i++) {
@@ -160,15 +158,6 @@ function bimboHash(inputHex, saltStr) {
   return CryptoJS.SHA256(state).toString();
 }
 
-// --- CASCADE: SECP256k1 -> BIMBOHASH -> SECP256k1 EPHEMERAL RATCHET ---
-function deriveCascadeKey(ephPubHex, counter) {
-  const bhIntermediate = bimboHash(baseSharedSecret, "RATCHET-" + counter);
-  const ephPeerObj = ec.keyFromPublic("04" + ephPubHex, "hex");
-  const secondCurvePoint = ephPeerObj.getPublic().mul(new ec.keyFromPrivate(bhIntermediate, "hex").getPrivate());
-  const secondCurveX = secondCurvePoint.getX().toString(16).padStart(64, "0");
-  return bimboHash(secondCurveX, "FINAL-CASCADE-" + counter);
-}
-
 function decryptCascadePacket(ephPubHex, counter) {
   const bhIntermediate = bimboHash(baseSharedSecret, "RATCHET-" + counter);
   const ephPeerObj = ec.keyFromPublic("04" + ephPubHex, "hex");
@@ -177,7 +166,6 @@ function decryptCascadePacket(ephPubHex, counter) {
   return bimboHash(secondCurveX, "FINAL-CASCADE-" + counter);
 }
 
-// --- 512-BYTE FIXED TRAFFIC PADDING ---
 function padTo512(str) {
   const raw = JSON.stringify({ m: str });
   const padLen = Math.max(0, 512 - raw.length);
@@ -210,6 +198,7 @@ function finalizeSignalOutput() {
   document.getElementById("iceStatus").textContent = "✅ Code ready! Click 'Copy Code' and send it to your peer.";
   isGathering = false;
 }
+
 function setupPeer() {
   if (pc) { try { pc.close(); } catch(_) {} }
   pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
@@ -223,11 +212,11 @@ function setupPeer() {
   pc.ontrack = e => {
     const remAudio = document.getElementById("remoteRadioAudio");
     remAudio.srcObject = e.streams[0];
+    remAudio.play().catch(() => {});
     playRogerBeep();
     addLog("sys", "📻 Incoming Live Encrypted Radio Stream connected!", "", 0);
   };
 }
-
 function updateTelemetryUI() {
   document.getElementById("telPackets").textContent = `${okPackets} OK / ${errPackets} ERR`;
 }
@@ -255,10 +244,24 @@ function bindChannel() {
     startHeartbeat();
   };
 
-  dc.onmessage = e => {
+  dc.onmessage = async e => {
     try {
       const pkt = JSON.parse(e.data);
       const sysKey = bimboHash(baseSharedSecret, "HB");
+
+      if (pkt.mode === "radio_sig") {
+        const sigData = JSON.parse(CryptoJS.AES.decrypt(pkt.cipher, sysKey).toString(CryptoJS.enc.Utf8));
+        if (sigData.type === "offer") {
+          await pc.setRemoteDescription(new RTCSessionDescription(sigData));
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          const ansCipher = CryptoJS.AES.encrypt(JSON.stringify(pc.localDescription), sysKey).toString();
+          dc.send(JSON.stringify({ mode: "radio_sig", cipher: ansCipher }));
+        } else if (sigData.type === "answer") {
+          await pc.setRemoteDescription(new RTCSessionDescription(sigData));
+        }
+        return;
+      }
 
       if (pkt.mode === "chaff") {
         document.getElementById("telHeartbeat").textContent = "CHAFF MASKED 👻";
@@ -277,7 +280,6 @@ function bindChannel() {
         }
         return;
       }
-
       if (pkt.mode === "ptt") {
         const b64Audio = CryptoJS.AES.decrypt(pkt.cipher, sysKey).toString(CryptoJS.enc.Utf8);
         if (bimboHash(b64Audio, String(pkt.ts)) !== pkt.sha256) { errPackets++; updateTelemetryUI(); return; }
@@ -300,7 +302,6 @@ function bindChannel() {
         return;
       }
 
-      // CASCADE RATCHET MESSAGE DECRYPTION
       const msgKey = decryptCascadePacket(pkt.ephPub, pkt.cnt);
       const decryptedPadded = CryptoJS.AES.decrypt(pkt.cipher, msgKey).toString(CryptoJS.enc.Utf8);
       if (!decryptedPadded) return;
@@ -380,7 +381,6 @@ function sendLive() {
   addLog("me", `You (${myAddr.slice(0,10)}...): ${text}`, `🔒 Cascade #${msgCounter} (512B): ${sha256.slice(0,20)}...`, burn);
   inp.value = "";
 }
-// --- LIVE HARRIS/THALES RADIO + VOICE SCRAMBLER + ROGER BEEP ---
 function playRogerBeep() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -397,6 +397,7 @@ function playRogerBeep() {
 }
 
 async function toggleLiveRadio() {
+  if (!pc || !dc || dc.readyState !== "open") return alert("Connect P2P tunnel first!");
   const btn = document.getElementById("btnRadio");
   if (liveRadioStream) {
     liveRadioStream.getTracks().forEach(t => t.stop());
@@ -418,8 +419,13 @@ async function toggleLiveRadio() {
     src.connect(filter); filter.connect(dst);
     liveRadioStream = dst.stream;
     liveRadioStream.getTracks().forEach(track => pc.addTrack(track, liveRadioStream));
+
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
+    const sysKey = bimboHash(baseSharedSecret, "HB");
+    const sigCipher = CryptoJS.AES.encrypt(JSON.stringify(pc.localDescription), sysKey).toString();
+    dc.send(JSON.stringify({ mode: "radio_sig", cipher: sigCipher }));
+
     btn.textContent = "🔴 Live Radio ON (Click to Cut)";
     btn.className = "red";
     playRogerBeep();
@@ -433,7 +439,6 @@ function toggleScrambler() {
   btn.className = scramblerActive ? "purple" : "dark";
 }
 
-// --- COUNTER-INTEL GHOST CHAFF TRAFFIC ---
 function toggleChaff() {
   chaffActive = !chaffActive;
   const btn = document.getElementById("btnChaff");
@@ -451,7 +456,6 @@ function toggleChaff() {
   }
 }
 
-// --- PTT VOICE & NASA DTN FILE ---
 async function startPTT() {
   if (!dc || dc.readyState !== "open") return alert("Connect P2P tunnel first!");
   try {
@@ -509,7 +513,6 @@ function sendDtnFile(input) {
   };
   reader.readAsDataURL(file);
 }
-// --- OFFLINE DEAD-DROP ---
 function sealDeadDrop() {
   try {
     const peerPub = document.getElementById("ddPeerPub").value.trim();
@@ -533,7 +536,6 @@ function openDeadDrop() {
   } catch (e) { alert(e.message); }
 }
 
-// --- CIA LSB PIXEL IMAGE STEGANOGRAPHY ---
 function hideInImage() {
   const file = document.getElementById("stegoCoverInput").files[0];
   const secret = document.getElementById("stegoSecretText").value.trim();
@@ -592,7 +594,6 @@ function extractFromImage() {
   img.src = URL.createObjectURL(file);
 }
 
-// --- DURESS DECOY MODE & EMERGENCY WIPE ---
 function activateDecoy() {
   emergencyWipe();
   document.getElementById("connStatus").textContent = "● Family Grocery List";

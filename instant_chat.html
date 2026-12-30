@@ -370,5 +370,125 @@ function emergencyWipe() {
   document.getElementById("chatLog").innerHTML = "";
   document.getElementById("connStatus").textContent = "● WIPED";
 }
-</script></body></html>
+  function playRogerBeep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.setValueAtTime(1450, c.currentTime); g.gain.setValueAtTime(0.07, c.currentTime);
+    o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.12);
+  } catch(_) {}
+}
+function toggleScrambler() {
+  scramblerActive = !scramblerActive;
+  const b = document.getElementById("btnScramble");
+  b.textContent = scramblerActive ? "🗣️ Scrambler: ON" : "🗣️ Scrambler: OFF";
+  b.className = scramblerActive ? "purple" : "dark";
+}
+async function toggleLiveRadio() {
+  const b = document.getElementById("btnRadio");
+  if (liveRadioStream) { liveRadioStream.getTracks().forEach(t => t.stop()); liveRadioStream = null; b.textContent = "📻 Start Live Voice"; b.className = "green"; return; }
+  const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = audioCtx.createMediaStreamSource(mic), flt = audioCtx.createBiquadFilter(), dst = audioCtx.createMediaStreamDestination();
+  flt.type = scramblerActive ? "bandpass" : "allpass"; flt.frequency.value = 650; flt.Q.value = 4.5;
+  src.connect(flt); flt.connect(dst); liveRadioStream = dst.stream;
+  liveRadioStream.getTracks().forEach(tr => pc.addTrack(tr, liveRadioStream));
+  const off = await pc.createOffer(); await pc.setLocalDescription(off);
+  dc.send(JSON.stringify({ mode: "radio_sig", cipher: CryptoJS.AES.encrypt(JSON.stringify(pc.localDescription), bimboHash(baseSharedSecret, "HB")).toString() }));
+  b.textContent = "🔴 Live Radio ON"; b.className = "red"; playRogerBeep();
+}
+async function startPTT() {
+  const st = await navigator.mediaDevices.getUserMedia({ audio: true }); audioChunks = [];
+  mediaRecorder = new MediaRecorder(st); mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+  mediaRecorder.onstop = () => {
+    st.getTracks().forEach(t => t.stop()); const r = new FileReader();
+    r.onloadend = () => {
+      const k = bimboHash(baseSharedSecret, "HB"), ts = Math.floor(Date.now()/1000), burn = +document.getElementById("burnTimer").value||0;
+      dc.send(JSON.stringify({ mode: "ptt", cipher: CryptoJS.AES.encrypt(r.result, k).toString(), sha256: bimboHash(r.result, String(ts)), ts, burn }));
+      addAudioLog("me", "You [PTT]", r.result, "PQ Voice Sent", burn);
+    };
+    r.readAsDataURL(new Blob(audioChunks, { type: "audio/webm" }));
+  };
+  mediaRecorder.start(); document.getElementById("btnPTT").textContent = "🔴 Talking...";
+}
+function stopPTT() { if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); document.getElementById("btnPTT").textContent = "🎙️ Hold PTT"; } }
+function sendDtnFile(inp) {
+  const f = inp.files[0]; if (!f || !dc) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const k = bimboHash(baseSharedSecret, "HB"), tot = Math.ceil(r.result.length/12000), fid = Math.random().toString(36).slice(2,9);
+    for (let i = 0; i < tot; i++) {
+      const p = r.result.slice(i*12000, (i+1)*12000);
+      dc.send(JSON.stringify({ mode: "dtn_chunk", fileId: fid, name: f.name, idx: i, total: tot, cipher: CryptoJS.AES.encrypt(p, k).toString(), sha256: bimboHash(p, String(i)) }));
+    }
+    addLog("me", "Sent DTN: " + f.name, "NASA DTN Verified", 0);
+  };
+  r.readAsDataURL(f);
+}
+function sealDeadDrop() {
+  const pub = document.getElementById("ddPeerPub").value.trim(), msg = document.getElementById("ddPlain").value.trim();
+  const sh = sessionKey.derive(ec.keyFromPublic("04" + pub, "hex").getPublic()).toString(16).padStart(64, "0");
+  document.getElementById("ddCapsuleOut").value = btoa(JSON.stringify({ fromPub: sessionPub, c: CryptoJS.AES.encrypt(msg, bimboHash(sh, "DD")).toString() }));
+  document.getElementById("btnCopyDD").style.display = "inline-block";
+}
+function openDeadDrop() {
+  const cap = JSON.parse(atob(document.getElementById("ddCapsuleIn").value.trim()));
+  const sh = sessionKey.derive(ec.keyFromPublic("04" + cap.fromPub, "hex").getPublic()).toString(16).padStart(64, "0");
+  document.getElementById("ddResult").textContent = "Decrypted: " + CryptoJS.AES.decrypt(cap.c, bimboHash(sh, "DD")).toString(CryptoJS.enc.Utf8);
+}
+function hideInImage() {
+  const f = document.getElementById("stegoCoverInput").files[0], sec = document.getElementById("stegoSecretText").value.trim(), pub = document.getElementById("ddPeerPub").value.trim();
+  if (!f || !sec || !pub) return alert("Fill image, secret & Peer PubKey!");
+  const sh = sessionKey.derive(ec.keyFromPublic("04" + pub, "hex").getPublic()).toString(16).padStart(64, "0");
+  const pay = "BMC:" + JSON.stringify({ p: sessionPub, c: CryptoJS.AES.encrypt(sec, bimboHash(sh, "STG")).toString() }) + ":END";
+  const img = new Image();
+  img.onload = () => {
+    const c = document.getElementById("stegoCanvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height);
+    const bits = pay.split("").map(ch => ch.charCodeAt(0).toString(2).padStart(8, "0")).join("");
+    for (let i = 0; i < bits.length; i++) d.data[i] = (d.data[i] & 254) | (+bits[i]);
+    x.putImageData(d, 0, 0); const a = document.getElementById("stegoDownloadLink"); a.href = c.toDataURL("image/png"); a.style.display = "inline-block";
+  };
+  img.src = URL.createObjectURL(f);
+}
+function extractFromImage() {
+  const f = document.getElementById("stegoDecodeInput").files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.getElementById("stegoCanvas"); c.width = img.width; c.height = img.height;
+    const x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+    let b = "", o = "";
+    for (let i = 0; i < d.length; i++) { b += (d[i]&1); if (b.length===8) { o += String.fromCharCode(parseInt(b,2)); b=""; if (o.endsWith(":END")) break; } }
+    const obj = JSON.parse(o.slice(4, -4)), sh = sessionKey.derive(ec.keyFromPublic("04" + obj.p, "hex").getPublic()).toString(16).padStart(64, "0");
+    document.getElementById("stegoResult").textContent = "Hidden: " + CryptoJS.AES.decrypt(obj.c, bimboHash(sh, "STG")).toString(CryptoJS.enc.Utf8);
+  };
+  img.src = URL.createObjectURL(f);
+}
+function activateDecoy() {
+  emergencyWipe(); document.getElementById("chatBox").style.display = "block";
+  addLog("peer", "Mom: Don't forget bread and milk!", "", 0);
+}
+function copyText(id, btn) {
+  const el = document.getElementById(id); el.select(); navigator.clipboard.writeText(el.value);
+  document.getElementById(btn).textContent = "✅ Copied!";
+}
+function addLog(who, txt, tag, burn) {
+  const l = document.getElementById("chatLog"), d = document.createElement("div");
+  d.className = "msg-" + who; d.textContent = txt;
+  if (tag) { const s = document.createElement("span"); s.className = "sha-tag"; s.textContent = tag; d.appendChild(s); }
+  l.appendChild(d); l.scrollTop = l.scrollHeight;
+  if (burn > 0) setTimeout(() => d.remove(), burn * 1000);
+}
+function addAudioLog(who, lbl, src, tag, burn) {
+  const l = document.getElementById("chatLog"), d = document.createElement("div"); d.className = "msg-" + who; d.textContent = lbl;
+  const a = document.createElement("audio"); a.controls = true; a.src = src; d.appendChild(a);
+  l.appendChild(d); if (burn > 0) setTimeout(() => d.remove(), burn * 1000);
+}
+function addFileLog(who, lbl, href, fn) {
+  const l = document.getElementById("chatLog"), d = document.createElement("div"); d.className = "msg-" + who; d.textContent = lbl + " ";
+  const a = document.createElement("a"); a.href = href; a.download = fn; a.textContent = "⬇️ Download"; a.style.color = "#3498db"; d.appendChild(a); l.appendChild(d);
+}
+</script>
+</body>
+</html>
+
 

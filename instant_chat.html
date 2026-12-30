@@ -10,7 +10,8 @@ body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;padding:1
 h1,h2{color:#f5b041;margin:0 0 8px}
 input,textarea{width:100%;box-sizing:border-box;background:#090c10;color:#fff;border:1px solid #2d3748;border-radius:8px;padding:10px;margin:6px 0 10px;font-family:monospace;font-size:.85rem}
 button{background:#f5b041;color:#000;border:none;padding:10px 16px;border-radius:8px;font-weight:700;cursor:pointer;margin-right:6px;margin-top:4px}
-.green{background:#2ecc71}.note{color:#94a3b8;font-size:.86rem}
+button:disabled{opacity:0.5;cursor:not-allowed}
+.green{background:#2ecc71}.blue{background:#3498db;color:#fff}.note{color:#94a3b8;font-size:.86rem}
 #chatLog{height:250px;overflow-y:auto;background:#090c10;border:1px solid #262e3d;border-radius:8px;padding:12px;margin-bottom:10px;font-size:.9rem}
 .msg-me{color:#f5b041;margin-bottom:10px}.msg-peer{color:#2ecc71;margin-bottom:10px}.msg-sys{color:#94a3b8;font-style:italic;margin-bottom:10px;font-size:.82rem}
 .sha-tag{display:block;font-family:monospace;font-size:.72rem;color:#64748b;margin-top:2px}
@@ -37,10 +38,14 @@ button{background:#f5b041;color:#000;border:none;padding:10px 16px;border-radius
 <div class="box" id="connectBox" style="display:none">
   <h2>Step 2: Direct P2P Handshake (Zero Servers)</h2>
   <p class="note"><b>Person A:</b> Click "Create P2P Invite" & send the code to Person B. &nbsp;|&nbsp; <b>Person B:</b> Paste Invite, click "Connect / Complete Handshake", send Answer back to A.</p>
-  <button onclick="createOffer()">1. Create P2P Invite (Person A)</button>
+  <div>
+    <button id="btnInvite" onclick="createOffer()">1. Create P2P Invite (Person A)</button>
+    <button id="btnCopy" class="blue" style="display:none" onclick="copyOut()">📋 Copy Code</button>
+  </div>
+  <div id="iceStatus" class="note" style="margin-top:6px;color:#2ecc71;font-weight:700"></div>
   <textarea id="signalOut" rows="3" readonly placeholder="Your Invite / Answer code will appear here..."></textarea>
   <textarea id="signalIn" rows="3" placeholder="Paste Peer's Invite or Answer code here..."></textarea>
-  <button class="green" onclick="processSignal()">2. Connect / Complete Handshake</button>
+  <button id="btnConnect" class="green" onclick="processSignal()">2. Connect / Complete Handshake</button>
 </div>
 
 <div class="box" id="chatBox" style="display:none">
@@ -54,10 +59,15 @@ button{background:#f5b041;color:#000;border:none;padding:10px 16px;border-radius
 
 <script>
 const CDN = "https://cdnjs.cloudflare" + ".com/ajax/libs/";
-const STUN_URL = "stun:stun.l.google" + ".com:19302";
+const ICE_SERVERS = [
+  { urls: "stun:stun.l.google" + ".com:19302" },
+  { urls: "stun:stun1.l.google" + ".com:19302" },
+  { urls: "stun:stun2.l.google" + ".com:19302" },
+  { urls: "stun:global.stun.twilio" + ".com:3478" }
+];
 const B58_RE = /^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/;
 let ec = null, sessionKey = null, sessionPub = "", myAddr = "", peerAddr = "", sharedAes = "";
-let pc = null, dc = null;
+let pc = null, dc = null, isGathering = false;
 
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -83,15 +93,45 @@ async function startSession() {
     document.getElementById("connectBox").style.display = "block";
   } catch (e) { alert(e.message); }
 }
+function finalizeSignalOutput() {
+  if (!pc || !pc.localDescription) return;
+  const payload = JSON.stringify({ sdp: pc.localDescription, pub: sessionPub, addr: myAddr });
+  document.getElementById("signalOut").value = btoa(payload);
+  document.getElementById("btnCopy").style.display = "inline-block";
+  document.getElementById("iceStatus").textContent = "✅ Code ready! Click 'Copy Code' and send it to your peer.";
+  isGathering = false;
+}
 
 function setupPeer() {
-  pc = new RTCPeerConnection({ iceServers: new Array({ urls: STUN_URL }) });
+  if (pc) { try { pc.close(); } catch(_) {} }
+  pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+  isGathering = true;
+  document.getElementById("iceStatus").textContent = "⏳ Generating P2P network routes, please wait 2 seconds...";
+  document.getElementById("btnCopy").style.display = "none";
+
+  const gatherTimer = setTimeout(() => {
+    if (isGathering) finalizeSignalOutput();
+  }, 3000);
+
   pc.onicecandidate = e => {
-    if (!e.candidate && pc.localDescription) {
-      const payload = JSON.stringify({ sdp: pc.localDescription, pub: sessionPub, addr: myAddr });
-      document.getElementById("signalOut").value = btoa(payload);
+    if (!e.candidate) {
+      clearTimeout(gatherTimer);
+      finalizeSignalOutput();
     }
   };
+
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "connected") {
+      document.getElementById("connStatus").textContent = "● LIVE ZERO-KEY SECP256k1 + SHA-256";
+      document.getElementById("connStatus").style.color = "#2ecc71";
+      document.getElementById("chatBox").style.display = "block";
+      document.getElementById("peerLabel").textContent = peerAddr;
+    } else if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+      document.getElementById("connStatus").textContent = "● Connection Interrupted (Refresh to retry)";
+      document.getElementById("connStatus").style.color = "#e74c3c";
+    }
+  };
+
   pc.ondatachannel = e => { dc = e.channel; bindChannel(); };
 }
 
@@ -101,6 +141,7 @@ function bindChannel() {
     document.getElementById("connStatus").style.color = "#2ecc71";
     document.getElementById("chatBox").style.display = "block";
     document.getElementById("peerLabel").textContent = peerAddr;
+    document.getElementById("iceStatus").textContent = "✅ Connected! Scroll down to chat.";
     addLog("sys", "Direct P2P tunnel active with " + peerAddr + " (Wallet private keys untouched)", "");
   };
   dc.onmessage = e => {
@@ -119,6 +160,7 @@ function bindChannel() {
 }
 
 async function createOffer() {
+  if (!sessionKey) return alert("Please generate your SECP256k1 session in Step 1 first!");
   setupPeer();
   dc = pc.createDataChannel("bmc-zerokey-secp256k1-chat");
   bindChannel();
@@ -128,7 +170,16 @@ async function createOffer() {
 
 async function processSignal() {
   try {
-    const raw = JSON.parse(atob(document.getElementById("signalIn").value.trim()));
+    if (!sessionKey) throw new Error("Please generate your SECP256k1 session in Step 1 first!");
+    const inVal = document.getElementById("signalIn").value.trim();
+    if (!inVal) throw new Error("Please paste the peer's code first!");
+
+    if (pc && (pc.connectionState === "connected" || (dc && dc.readyState === "open"))) {
+      document.getElementById("chatBox").style.display = "block";
+      return;
+    }
+
+    const raw = JSON.parse(atob(inVal));
     if (!B58_RE.test(raw.addr)) throw new Error("Invalid peer bm2c address!");
     peerAddr = raw.addr;
     const peerKeyObj = ec.keyFromPublic("04" + raw.pub, "hex");
@@ -141,9 +192,22 @@ async function processSignal() {
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
     } else if (raw.sdp.type === "answer") {
+      if (!pc || pc.signalingState !== "have-local-offer") {
+        throw new Error("Session was reset or already used. Please click '1. Create P2P Invite' again to generate a fresh invite.");
+      }
       await pc.setRemoteDescription(new RTCSessionDescription(raw.sdp));
+      document.getElementById("iceStatus").textContent = "⏳ Connecting to peer...";
     }
-  } catch (e) { alert("Handshake error: " + e.message); }
+  } catch (e) { alert("Handshake notice: " + e.message); }
+}
+
+function copyOut() {
+  const out = document.getElementById("signalOut");
+  out.select();
+  navigator.clipboard.writeText(out.value).then(() => {
+    document.getElementById("btnCopy").textContent = "✅ Copied!";
+    setTimeout(() => { document.getElementById("btnCopy").textContent = "📋 Copy Code"; }, 2000);
+  });
 }
 
 function sendLive() {

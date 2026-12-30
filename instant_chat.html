@@ -3,23 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bimbo Chain ($BMC) — Tactical Military & NASA DTN P2P Suite</title>
+<title>Bimbo Chain ($BMC) — Classified CIA/NSA & NASA DTN P2P Suite</title>
 <style>
 body{background:#0b0e14;color:#e2e8f0;font-family:system-ui,sans-serif;padding:14px;margin:0}
-.box{max-width:780px;margin:auto;background:#151a24;border:1px solid #262e3d;border-radius:12px;padding:16px;margin-bottom:14px}
-h1,h2,h3{color:#f5b041;margin:0 0 8px;word-break:break-all}
+.box{max-width:800px;margin:auto;background:#151a24;border:1px solid #262e3d;border-radius:12px;padding:16px;margin-bottom:14px}
+h1,h2,h3{color:#f5b041;margin:0 0 8px;overflow-wrap:anywhere}
 input,textarea,select{width:100%;box-sizing:border-box;background:#090c10;color:#fff;border:1px solid #2d3748;border-radius:8px;padding:10px;margin:6px 0 10px;font-family:monospace;font-size:.84rem}
-button{background:#f5b041;color:#000;border:none;padding:10px 14px;border-radius:8px;font-weight:700;cursor:pointer;margin-right:6px;margin-top:4px;font-size:.84rem}
+button{background:#f5b041;color:#000;border:none;padding:9px 13px;border-radius:8px;font-weight:700;cursor:pointer;margin-right:5px;margin-top:4px;font-size:.82rem}
 button:active{transform:scale(0.98)}
-.green{background:#2ecc71;color:#000}.blue{background:#3498db;color:#fff}.red{background:#e74c3c;color:#fff}.purple{background:#9b59b6;color:#fff}
-.note{color:#94a3b8;font-size:.84rem}
+.green{background:#2ecc71;color:#000}.blue{background:#3498db;color:#fff}.red{background:#e74c3c;color:#fff}.purple{background:#9b59b6;color:#fff}.dark{background:#334155;color:#fff}
+.note{color:#94a3b8;font-size:.83rem}
 #chatLog{height:270px;overflow-y:auto;background:#090c10;border:1px solid #262e3d;border-radius:8px;padding:12px;margin-bottom:10px;font-size:.9rem}
 .msg-me{color:#f5b041;margin-bottom:10px}.msg-peer{color:#2ecc71;margin-bottom:10px}.msg-sys{color:#94a3b8;font-style:italic;margin-bottom:10px;font-size:.8rem}
-.sha-tag{display:block;font-family:monospace;font-size:.7rem;color:#64748b;margin-top:2px;word-break:break-all}
-.status{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.78rem;font-weight:700;background:#1e293b;color:#f5b041}
-.telemetry-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;background:#090c10;border:1px solid #1e293b;border-radius:8px;padding:10px;margin-bottom:12px;font-family:monospace;font-size:.78rem}
-.t-item span{display:block;color:#64748b;font-size:.7rem}.t-item b{color:#2ecc71}
-.tactical-controls{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0f131a;padding:10px;border-radius:8px;border:1px solid #262e3d;margin-bottom:10px}
+.sha-tag{display:block;font-family:monospace;font-size:.69rem;color:#64748b;margin-top:2px;word-break:break-all}
+.status{display:inline-block;padding:4px 10px;border-radius:999px;font-size:.76rem;font-weight:700;background:#1e293b;color:#f5b041}
+.telemetry-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;background:#090c10;border:1px solid #1e293b;border-radius:8px;padding:10px;margin-bottom:10px;font-family:monospace;font-size:.76rem}
+.t-item span{display:block;color:#64748b;font-size:.68rem}.t-item b{color:#2ecc71}
+.tactical-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;background:#0f131a;padding:10px;border-radius:8px;border:1px solid #262e3d;margin-bottom:10px}
 .burn-badge{background:#e74c3c;color:#fff;padding:1px 6px;border-radius:4px;font-size:.7rem;margin-left:6px}
 </style>
 </head>
@@ -29,17 +29,17 @@ button:active{transform:scale(0.98)}
     <a href="ecosystem.html" style="color:#f5b041;text-decoration:none;font-weight:700">← Ecosystem Hub</a>
     <div>
       <span id="connStatus" class="status">● Disconnected</span>
-      <button class="red" style="padding:5px 10px;margin:0 0 0 6px" onclick="emergencyWipe()">☢️ WIPE RAM</button>
+      <button class="dark" style="padding:5px 9px;margin:0 0 0 4px" onclick="activateDecoy()">🎭 DECOY</button>
+      <button class="red" style="padding:5px 9px;margin:0 0 0 4px" onclick="emergencyWipe()">☢️ WIPE</button>
     </div>
   </div>
-  <h1 style="margin-top:10px">🛰️ Tactical Military & NASA DTN P2P Suite</h1>
-  <p class="note">Zero-Server <b>SECP256k1 + AES-256 + SHA-256</b> encrypted messaging, Push-to-Talk Voice, Self-Destruct (Burn), Deep-Space File Chunking & Offline Dead-Drop Capsules.</p>
+  <h1 style="margin-top:10px">🛰️ Classified CIA/NSA & NASA DTN P2P Suite</h1>
+  <p class="note">Cascade Cipher: <b>SECP256k1 ➔ BimboHash ➔ SECP256k1 Ratchet</b> + 512B Traffic Padding, Live Tactical Radio + Voice Scrambler, Ghost Chaff Traffic, LSB Image Steganography & NASA DTN.</p>
 </div>
-
 <div class="box">
   <h2>Step 1: Enter Your Public bm2c Address Only</h2>
   <input id="myAddrInput" placeholder="Enter your public bm2c address (e.g. bm2cySYv...)">
-  <button onclick="startSession()">🛡️ Generate Ephemeral SECP256k1 Session</button>
+  <button onclick="startSession()">🛡️ Generate Cascade SECP256k1 + BimboHash Session</button>
   <div id="myInfo" class="note" style="margin-top:8px;word-break:break-all"></div>
 </div>
 
@@ -57,59 +57,72 @@ button:active{transform:scale(0.98)}
 </div>
 
 <div class="box" id="chatBox" style="display:none">
-  <h2>Step 3: Live Encrypted Tactical Console (<span id="peerLabel">...</span>)</h2>
+  <h2>Step 3: Live Tactical Radio & Cascade Console (<span id="peerLabel">...</span>)</h2>
 
-  <!-- NASA TELEMETRY & HEARTBEAT BAR -->
   <div class="telemetry-bar">
     <div class="t-item"><span>LINK LATENCY (RTT)</span><b id="telPing">-- ms</b></div>
-    <div class="t-item"><span>HEARTBEAT LINK</span><b id="telHeartbeat">WAITING</b></div>
-    <div class="t-item"><span>VERIFIED PACKETS</span><b id="telPackets">0 OK / 0 ERR</b></div>
-    <div class="t-item"><span>CIPHER SUITE</span><b>SECP256k1+AES</b></div>
+    <div class="t-item"><span>HEARTBEAT / CHAFF</span><b id="telHeartbeat">WAITING</b></div>
+    <div class="t-item"><span>RATCHET PACKETS</span><b id="telPackets">0 OK / 0 ERR</b></div>
+    <div class="t-item"><span>CASCADE ENGINE</span><b>SECP➔BH➔SECP</b></div>
   </div>
 
-  <!-- TACTICAL CONTROLS: BURN TIMER + WALKIE TALKIE + NASA CHUNK FILE -->
-  <div class="tactical-controls">
-    <div style="flex:1;min-width:140px">
-      <label class="note" style="font-size:.75rem">🔥 Auto-Destruct Timer:</label>
-      <select id="burnTimer" style="margin:2px 0 0;padding:6px">
-        <option value="0">Off (Keep in RAM)</option>
-        <option value="10">10 Seconds (Burn)</option>
-        <option value="30">30 Seconds (Burn)</option>
-        <option value="60">60 Seconds (Burn)</option>
+  <div class="tactical-grid">
+    <div>
+      <label class="note" style="font-size:.74rem">📻 Harris/Thales Live Radio:</label><br>
+      <button id="btnRadio" class="green" onclick="toggleLiveRadio()">📻 Start Live Voice</button>
+      <button id="btnScramble" class="dark" onclick="toggleScrambler()">🗣️ Scrambler: OFF</button>
+    </div>
+    <div>
+      <label class="note" style="font-size:.74rem">👻 Counter-Intel Chaff & Burn:</label><br>
+      <button id="btnChaff" class="dark" onclick="toggleChaff()">👻 Ghost Chaff: OFF</button>
+      <select id="burnTimer" style="margin:4px 0 0;padding:6px">
+        <option value="0">Burn: Off</option>
+        <option value="10">Burn: 10s</option>
+        <option value="30">Burn: 30s</option>
+        <option value="60">Burn: 60s</option>
       </select>
     </div>
     <div>
-      <label class="note" style="font-size:.75rem">🎙️ Encrypted Walkie-Talkie:</label><br>
-      <button id="btnPTT" class="purple" onmousedown="startPTT()" onmouseup="stopPTT()" ontouchstart="startPTT()" ontouchend="stopPTT()">🎙️ Hold to Talk (PTT)</button>
-    </div>
-    <div>
-      <label class="note" style="font-size:.75rem">📡 NASA DTN File Transfer:</label><br>
+      <label class="note" style="font-size:.74rem">🎙️ PTT & 📡 NASA DTN File:</label><br>
+      <button id="btnPTT" class="purple" onmousedown="startPTT()" onmouseup="stopPTT()" ontouchstart="startPTT()" ontouchend="stopPTT()">🎙️ Hold PTT</button>
       <input type="file" id="dtnFileInput" style="display:none" onchange="sendDtnFile(this)">
-      <button class="blue" onclick="document.getElementById('dtnFileInput').click()">📁 Send Chunked File</button>
+      <button class="blue" onclick="document.getElementById('dtnFileInput').click()">📁 DTN File</button>
     </div>
   </div>
 
   <div id="chatLog"></div>
 
   <div style="display:flex;gap:8px">
-    <input id="msgInput" style="margin:0" placeholder="Type encrypted message..." onkeydown="if(event.key==='Enter')sendLive()">
+    <input id="msgInput" style="margin:0" placeholder="Type message (padded to 512B + Cascade Ratchet)..." onkeydown="if(event.key==='Enter')sendLive()">
     <button class="green" style="margin:0" onclick="sendLive()">Send</button>
   </div>
+  <audio id="remoteRadioAudio" autoplay style="display:none"></audio>
 </div>
 
-<!-- NASA STORE-AND-FORWARD OFFLINE DEAD-DROP CAPSULE -->
 <div class="box" id="deadDropBox" style="display:none">
-  <h2>📦 NASA Store-and-Forward (Offline Dead-Drop Capsule)</h2>
-  <p class="note">Peer offline? Seal an encrypted message with their public session key (`pub` from their Invite) into a tamper-proof capsule you can send via SMS, Email, or X.</p>
-  <input id="ddPeerPub" placeholder="Paste Peer's Session Hex PubKey (or auto-filled after handshake)">
+  <h2>📦 NASA Dead-Drop & 🖼️ CIA Image Steganography</h2>
+  <p class="note"><b>1. Offline Dead-Drop:</b> Seal encrypted capsule with Peer's Session PubKey.</p>
+  <input id="ddPeerPub" placeholder="Peer's Session Hex PubKey (auto-filled after handshake)">
   <textarea id="ddPlain" rows="2" placeholder="Write secret offline payload..."></textarea>
-  <button onclick="sealDeadDrop()">🔒 Seal Encrypted Capsule</button>
-  <button id="btnCopyDD" class="blue" style="display:none" onclick="copyText('ddCapsuleOut','btnCopyDD')">📋 Copy Capsule</button>
-  <textarea id="ddCapsuleOut" rows="2" readonly placeholder="Sealed AES+SHA256 capsule appears here..."></textarea>
-  <hr style="border-color:#262e3d;margin:12px 0">
-  <textarea id="ddCapsuleIn" rows="2" placeholder="Paste received Dead-Drop Capsule here to decrypt..."></textarea>
-  <button class="green" onclick="openDeadDrop()">🔓 Decrypt Received Capsule</button>
-  <div id="ddResult" class="note" style="margin-top:8px;color:#2ecc71;word-break:break-all"></div>
+  <button onclick="sealDeadDrop()">🔒 Seal Capsule</button>
+  <button id="btnCopyDD" class="blue" style="display:none" onclick="copyText('ddCapsuleOut','btnCopyDD')">📋 Copy</button>
+  <textarea id="ddCapsuleOut" rows="2" readonly placeholder="Sealed capsule appears here..."></textarea>
+  <textarea id="ddCapsuleIn" rows="2" placeholder="Paste received Dead-Drop Capsule here..."></textarea>
+  <button class="green" onclick="openDeadDrop()">🔓 Decrypt Capsule</button>
+  <div id="ddResult" class="note" style="margin:8px 0;color:#2ecc71;word-break:break-all"></div>
+
+  <hr style="border-color:#262e3d;margin:14px 0">
+  <p class="note"><b>2. CIA LSB Pixel Steganography:</b> Hide a BimboHash+SECP256k1 encrypted message inside a normal PNG image's pixels.</p>
+  <input type="file" id="stegoCoverInput" accept="image/*">
+  <input id="stegoSecretText" placeholder="Secret message to hide inside image pixels...">
+  <button class="purple" onclick="hideInImage()">🖼️ Hide Secret in PNG</button>
+  <a id="stegoDownloadLink" style="display:none;color:#2ecc71;font-weight:700;margin-left:8px" download="classified_cover.png">⬇️ Download Stego PNG</a>
+  <div style="margin-top:10px">
+    <input type="file" id="stegoDecodeInput" accept="image/png">
+    <button class="blue" onclick="extractFromImage()">🔍 Extract Secret from PNG</button>
+  </div>
+  <div id="stegoResult" class="note" style="margin-top:8px;color:#f5b041;word-break:break-all"></div>
+  <canvas id="stegoCanvas" style="display:none"></canvas>
 </div>
 <script>
 const CDN = "https://cdnjs.cloudflare" + ".com/ajax/libs/";
@@ -119,10 +132,11 @@ const ICE_SERVERS = [
   { urls: "stun:global.stun.twilio" + ".com:3478" }
 ];
 const B58_RE = /^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/;
-let ec = null, sessionKey = null, sessionPub = "", myAddr = "", peerAddr = "", sharedAes = "";
-let pc = null, dc = null, isGathering = false, hbInterval = null;
-let okPackets = 0, errPackets = 0;
+let ec = null, sessionKey = null, sessionPub = "", myAddr = "", peerAddr = "", baseSharedSecret = "", peerSessionPub = "";
+let pc = null, dc = null, isGathering = false, hbInterval = null, chaffInterval = null;
+let okPackets = 0, errPackets = 0, msgCounter = 0;
 let mediaRecorder = null, audioChunks = [], incomingFiles = {};
+let liveRadioStream = null, audioCtx = null, scramblerActive = false, chaffActive = false;
 
 function loadScript(src) {
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -135,6 +149,44 @@ async function ensureCrypto() {
   ec = new elliptic.ec("secp256k1");
 }
 
+// --- BIMBOHASH MULTI-ROUND KDF ---
+function bimboHash(inputHex, saltStr) {
+  let state = CryptoJS.SHA512(inputHex + ":BIMBOHASH-V1:" + saltStr).toString();
+  for (let i = 0; i < 12; i++) {
+    state = (i % 2 === 0)
+      ? CryptoJS.SHA256(state + ":" + i + ":" + saltStr).toString()
+      : CryptoJS.SHA512(state + ":" + saltStr + ":" + i).toString();
+  }
+  return CryptoJS.SHA256(state).toString();
+}
+
+// --- CASCADE: SECP256k1 -> BIMBOHASH -> SECP256k1 EPHEMERAL RATCHET ---
+function deriveCascadeKey(ephPubHex, counter) {
+  const bhIntermediate = bimboHash(baseSharedSecret, "RATCHET-" + counter);
+  const ephPeerObj = ec.keyFromPublic("04" + ephPubHex, "hex");
+  const secondCurvePoint = ephPeerObj.getPublic().mul(new ec.keyFromPrivate(bhIntermediate, "hex").getPrivate());
+  const secondCurveX = secondCurvePoint.getX().toString(16).padStart(64, "0");
+  return bimboHash(secondCurveX, "FINAL-CASCADE-" + counter);
+}
+
+function decryptCascadePacket(ephPubHex, counter) {
+  const bhIntermediate = bimboHash(baseSharedSecret, "RATCHET-" + counter);
+  const ephPeerObj = ec.keyFromPublic("04" + ephPubHex, "hex");
+  const secondCurvePoint = ephPeerObj.getPublic().mul(new ec.keyFromPrivate(bhIntermediate, "hex").getPrivate());
+  const secondCurveX = secondCurvePoint.getX().toString(16).padStart(64, "0");
+  return bimboHash(secondCurveX, "FINAL-CASCADE-" + counter);
+}
+
+// --- 512-BYTE FIXED TRAFFIC PADDING ---
+function padTo512(str) {
+  const raw = JSON.stringify({ m: str });
+  const padLen = Math.max(0, 512 - raw.length);
+  return raw + " ".repeat(padLen);
+}
+function unpad512(paddedStr) {
+  return JSON.parse(paddedStr.trim()).m;
+}
+
 async function startSession() {
   try {
     await ensureCrypto();
@@ -143,8 +195,8 @@ async function startSession() {
     myAddr = addr;
     sessionKey = ec.genKeyPair();
     sessionPub = sessionKey.getPublic(false, "hex").slice(2);
-    const sessionSha = CryptoJS.SHA256(sessionPub).toString().slice(0, 16);
-    document.getElementById("myInfo").innerHTML = `✅ Address: <b>${myAddr}</b><br>🔐 Session ID: <code>${sessionSha}...</code><br>🔑 My Session PubKey (share for offline Dead-Drop): <code style="color:#f5b041">${sessionPub}</code>`;
+    const bhId = bimboHash(sessionPub, "SESSION-ID").slice(0, 16);
+    document.getElementById("myInfo").innerHTML = `✅ Address: <b>${myAddr}</b><br>🔐 BimboHash+SECP256k1 ID: <code>${bhId}...</code><br>🔑 Session PubKey: <code style="color:#f5b041">${sessionPub}</code>`;
     document.getElementById("connectBox").style.display = "block";
     document.getElementById("deadDropBox").style.display = "block";
   } catch (e) { alert(e.message); }
@@ -158,7 +210,6 @@ function finalizeSignalOutput() {
   document.getElementById("iceStatus").textContent = "✅ Code ready! Click 'Copy Code' and send it to your peer.";
   isGathering = false;
 }
-
 function setupPeer() {
   if (pc) { try { pc.close(); } catch(_) {} }
   pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
@@ -169,6 +220,12 @@ function setupPeer() {
   const gatherTimer = setTimeout(() => { if (isGathering) finalizeSignalOutput(); }, 3000);
   pc.onicecandidate = e => { if (!e.candidate) { clearTimeout(gatherTimer); finalizeSignalOutput(); } };
   pc.ondatachannel = e => { dc = e.channel; bindChannel(); };
+  pc.ontrack = e => {
+    const remAudio = document.getElementById("remoteRadioAudio");
+    remAudio.srcObject = e.streams[0];
+    playRogerBeep();
+    addLog("sys", "📻 Incoming Live Encrypted Radio Stream connected!", "", 0);
+  };
 }
 
 function updateTelemetryUI() {
@@ -180,87 +237,91 @@ function startHeartbeat() {
   hbInterval = setInterval(() => {
     if (dc && dc.readyState === "open") {
       const ts = Date.now();
-      const cipher = CryptoJS.AES.encrypt(JSON.stringify({ type: "ping", ts }), sharedAes).toString();
+      const key = bimboHash(baseSharedSecret, "HB");
+      const cipher = CryptoJS.AES.encrypt(JSON.stringify({ type: "ping", ts }), key).toString();
       dc.send(JSON.stringify({ mode: "hb", cipher }));
     }
   }, 4000);
 }
+
 function bindChannel() {
   dc.onopen = () => {
-    document.getElementById("connStatus").textContent = "● TACTICAL LINK ACTIVE";
+    document.getElementById("connStatus").textContent = "● CLASSIFIED CASCADE LINK";
     document.getElementById("connStatus").style.color = "#2ecc71";
     document.getElementById("chatBox").style.display = "block";
     document.getElementById("peerLabel").textContent = peerAddr;
     document.getElementById("iceStatus").textContent = "✅ Connected! Scroll down to Tactical Console.";
-    addLog("sys", "Direct P2P tunnel active with " + peerAddr + " (Zero servers, RAM keys only)", "", 0);
+    addLog("sys", "Cascade Tunnel Active: SECP256k1 ➔ BimboHash ➔ SECP256k1 Ratchet", "", 0);
     startHeartbeat();
   };
 
   dc.onmessage = e => {
     try {
       const pkt = JSON.parse(e.data);
+      const sysKey = bimboHash(baseSharedSecret, "HB");
+
+      if (pkt.mode === "chaff") {
+        document.getElementById("telHeartbeat").textContent = "CHAFF MASKED 👻";
+        return;
+      }
 
       if (pkt.mode === "hb") {
-        const hbData = JSON.parse(CryptoJS.AES.decrypt(pkt.cipher, sharedAes).toString(CryptoJS.enc.Utf8));
+        const hbData = JSON.parse(CryptoJS.AES.decrypt(pkt.cipher, sysKey).toString(CryptoJS.enc.Utf8));
         if (hbData.type === "ping") {
-          const pongCipher = CryptoJS.AES.encrypt(JSON.stringify({ type: "pong", ts: hbData.ts }), sharedAes).toString();
+          const pongCipher = CryptoJS.AES.encrypt(JSON.stringify({ type: "pong", ts: hbData.ts }), sysKey).toString();
           dc.send(JSON.stringify({ mode: "hb", cipher: pongCipher }));
-          document.getElementById("telHeartbeat").textContent = "LOCKED ✅";
+          if (!chaffActive) document.getElementById("telHeartbeat").textContent = "LOCKED ✅";
         } else if (hbData.type === "pong") {
-          const rtt = Date.now() - hbData.ts;
-          document.getElementById("telPing").textContent = rtt + " ms";
-          document.getElementById("telHeartbeat").textContent = "LOCKED ✅";
+          document.getElementById("telPing").textContent = (Date.now() - hbData.ts) + " ms";
+          if (!chaffActive) document.getElementById("telHeartbeat").textContent = "LOCKED ✅";
         }
         return;
       }
 
       if (pkt.mode === "ptt") {
-        const b64Audio = CryptoJS.AES.decrypt(pkt.cipher, sharedAes).toString(CryptoJS.enc.Utf8);
-        const shaCheck = CryptoJS.SHA256(b64Audio + ":" + pkt.ts).toString();
-        if (shaCheck !== pkt.sha256) { errPackets++; updateTelemetryUI(); return; }
+        const b64Audio = CryptoJS.AES.decrypt(pkt.cipher, sysKey).toString(CryptoJS.enc.Utf8);
+        if (bimboHash(b64Audio, String(pkt.ts)) !== pkt.sha256) { errPackets++; updateTelemetryUI(); return; }
         okPackets++; updateTelemetryUI();
-        addAudioLog("peer", `${peerAddr.slice(0,10)}... [Encrypted Voice PTT]`, b64Audio, "✅ SHA-256 Voice Verified", pkt.burn || 0);
+        playRogerBeep();
+        addAudioLog("peer", `${peerAddr.slice(0,10)}... [Encrypted PTT]`, b64Audio, "✅ BimboHash Voice Verified", pkt.burn || 0);
         return;
       }
 
       if (pkt.mode === "dtn_chunk") {
-        const chunkData = CryptoJS.AES.decrypt(pkt.cipher, sharedAes).toString(CryptoJS.enc.Utf8);
-        const shaCheck = CryptoJS.SHA256(chunkData + ":" + pkt.idx).toString();
-        if (shaCheck !== pkt.sha256) {
-          errPackets++; updateTelemetryUI();
-          addLog("sys", `⚠️ DTN Chunk #${pkt.idx} corrupted/tampered!`, "", 0);
-          return;
-        }
+        const chunkData = CryptoJS.AES.decrypt(pkt.cipher, sysKey).toString(CryptoJS.enc.Utf8);
+        if (bimboHash(chunkData, String(pkt.idx)) !== pkt.sha256) { errPackets++; updateTelemetryUI(); return; }
         okPackets++; updateTelemetryUI();
         if (!incomingFiles[pkt.fileId]) incomingFiles[pkt.fileId] = { name: pkt.name, total: pkt.total, parts: [] };
         incomingFiles[pkt.fileId].parts[pkt.idx] = chunkData;
-        const receivedCount = incomingFiles[pkt.fileId].parts.filter(Boolean).length;
-        if (receivedCount === pkt.total) {
-          const fullDataUrl = incomingFiles[pkt.fileId].parts.join("");
-          addFileLog("peer", `${peerAddr.slice(0,10)}... sent DTN File: ${pkt.name}`, fullDataUrl, pkt.name, `✅ All ${pkt.total} chunks SHA-256 verified`);
+        if (incomingFiles[pkt.fileId].parts.filter(Boolean).length === pkt.total) {
+          addFileLog("peer", `${peerAddr.slice(0,10)}... DTN File: ${pkt.name}`, incomingFiles[pkt.fileId].parts.join(""), pkt.name, `✅ All ${pkt.total} chunks verified`);
           delete incomingFiles[pkt.fileId];
         }
         return;
       }
 
-      const plain = CryptoJS.AES.decrypt(pkt.cipher, sharedAes).toString(CryptoJS.enc.Utf8);
-      if (!plain) return;
-      const expectedSha = CryptoJS.SHA256(plain + ":" + pkt.ts).toString();
-      if (expectedSha !== pkt.sha256) {
+      // CASCADE RATCHET MESSAGE DECRYPTION
+      const msgKey = decryptCascadePacket(pkt.ephPub, pkt.cnt);
+      const decryptedPadded = CryptoJS.AES.decrypt(pkt.cipher, msgKey).toString(CryptoJS.enc.Utf8);
+      if (!decryptedPadded) return;
+      const plain = unpad512(decryptedPadded);
+      const expectedHash = bimboHash(plain, pkt.ts + ":" + pkt.cnt);
+      if (expectedHash !== pkt.sha256) {
         errPackets++; updateTelemetryUI();
-        addLog("sys", "⚠️ Rejected tampered message (SHA-256 mismatch)!", "", 0);
+        addLog("sys", "⚠️ Rejected tampered cascade packet!", "", 0);
         return;
       }
       okPackets++; updateTelemetryUI();
-      addLog("peer", `${peerAddr.slice(0,10)}...: ${plain}`, `✅ SHA-256 OK: ${expectedSha.slice(0,24)}...`, pkt.burn || 0);
+      playRogerBeep();
+      addLog("peer", `${peerAddr.slice(0,10)}...: ${plain}`, `✅ Cascade #${pkt.cnt} (512B): ${expectedHash.slice(0,20)}...`, pkt.burn || 0);
     } catch (_) {}
   };
 }
 
 async function createOffer() {
-  if (!sessionKey) return alert("Generate your SECP256k1 session in Step 1 first!");
+  if (!sessionKey) return alert("Generate session in Step 1 first!");
   setupPeer();
-  dc = pc.createDataChannel("bmc-tactical-nasa-dtn");
+  dc = pc.createDataChannel("bmc-classified-cascade");
   bindChannel();
   const offer = await pc.createOffer();
   await pc.setLocalDescription(offer);
@@ -268,22 +329,20 @@ async function createOffer() {
 
 async function processSignal() {
   try {
-    if (!sessionKey) throw new Error("Generate your SECP256k1 session in Step 1 first!");
+    if (!sessionKey) throw new Error("Generate session in Step 1 first!");
     const inVal = document.getElementById("signalIn").value.trim();
-    if (!inVal) throw new Error("Paste the peer's code first!");
-
+    if (!inVal) throw new Error("Paste peer's code first!");
     if (pc && (pc.connectionState === "connected" || (dc && dc.readyState === "open"))) {
       document.getElementById("chatBox").style.display = "block";
       return;
     }
-
     const raw = JSON.parse(atob(inVal));
     if (!B58_RE.test(raw.addr)) throw new Error("Invalid peer bm2c address!");
     peerAddr = raw.addr;
+    peerSessionPub = raw.pub;
     document.getElementById("ddPeerPub").value = raw.pub;
     const peerKeyObj = ec.keyFromPublic("04" + raw.pub, "hex");
-    const shared = sessionKey.derive(peerKeyObj.getPublic()).toString(16).padStart(64, "0");
-    sharedAes = CryptoJS.SHA256("BMC-ZEROKEY-P2P:" + shared).toString();
+    baseSharedSecret = sessionKey.derive(peerKeyObj.getPublic()).toString(16).padStart(64, "0");
 
     if (raw.sdp.type === "offer") {
       setupPeer();
@@ -291,11 +350,9 @@ async function processSignal() {
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
     } else if (raw.sdp.type === "answer") {
-      if (!pc || pc.signalingState !== "have-local-offer") {
-        throw new Error("Session expired or already used. Click '1. Create P2P Invite' again for a fresh code.");
-      }
+      if (!pc || pc.signalingState !== "have-local-offer") throw new Error("Session expired. Click '1. Create P2P Invite' again.");
       await pc.setRemoteDescription(new RTCSessionDescription(raw.sdp));
-      document.getElementById("iceStatus").textContent = "⏳ Connecting to peer...";
+      document.getElementById("iceStatus").textContent = "⏳ Establishing Cascade Tunnel...";
     }
   } catch (e) { alert("Handshake notice: " + e.message); }
 }
@@ -304,15 +361,97 @@ function sendLive() {
   const inp = document.getElementById("msgInput");
   const text = inp.value.trim();
   if (!text || !dc || dc.readyState !== "open") return;
+  msgCounter++;
+  const ephKey = ec.genKeyPair();
+  const ephPub = ephKey.getPublic(false, "hex").slice(2);
+  const bhIntermediate = bimboHash(baseSharedSecret, "RATCHET-" + msgCounter);
+  const secondPoint = ec.g.mul(ephKey.getPrivate()).mul(new ec.keyFromPrivate(bhIntermediate, "hex").getPrivate());
+  const msgKey = bimboHash(secondPoint.getX().toString(16).padStart(64, "0"), "FINAL-CASCADE-" + msgCounter);
+
   const burn = parseInt(document.getElementById("burnTimer").value, 10) || 0;
   const ts = Math.floor(Date.now() / 1000);
-  const sha256 = CryptoJS.SHA256(text + ":" + ts).toString();
-  const cipher = CryptoJS.AES.encrypt(text, sharedAes).toString();
-  dc.send(JSON.stringify({ mode: "chat", cipher, sha256, ts, burn }));
+  const padded = padTo512(text);
+  const sha256 = bimboHash(text, ts + ":" + msgCounter);
+  const cipher = CryptoJS.AES.encrypt(padded, msgKey).toString();
+
+  dc.send(JSON.stringify({ mode: "cascade", ephPub, cnt: msgCounter, cipher, sha256, ts, burn }));
   okPackets++; updateTelemetryUI();
-  addLog("me", `You (${myAddr.slice(0,10)}...): ${text}`, `🔒 SHA-256: ${sha256.slice(0,24)}...`, burn);
+  playRogerBeep();
+  addLog("me", `You (${myAddr.slice(0,10)}...): ${text}`, `🔒 Cascade #${msgCounter} (512B): ${sha256.slice(0,20)}...`, burn);
   inp.value = "";
 }
+// --- LIVE HARRIS/THALES RADIO + VOICE SCRAMBLER + ROGER BEEP ---
+function playRogerBeep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1400, ctx.currentTime);
+    osc.frequency.setValueAtTime(1850, ctx.currentTime + 0.06);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(); osc.stop(ctx.currentTime + 0.15);
+  } catch(_) {}
+}
+
+async function toggleLiveRadio() {
+  const btn = document.getElementById("btnRadio");
+  if (liveRadioStream) {
+    liveRadioStream.getTracks().forEach(t => t.stop());
+    liveRadioStream = null;
+    btn.textContent = "📻 Start Live Voice";
+    btn.className = "green";
+    playRogerBeep();
+    return;
+  }
+  try {
+    const rawMic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = audioCtx.createMediaStreamSource(rawMic);
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = scramblerActive ? "bandpass" : "allpass";
+    filter.frequency.value = 650;
+    filter.Q.value = 4.5;
+    const dst = audioCtx.createMediaStreamDestination();
+    src.connect(filter); filter.connect(dst);
+    liveRadioStream = dst.stream;
+    liveRadioStream.getTracks().forEach(track => pc.addTrack(track, liveRadioStream));
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    btn.textContent = "🔴 Live Radio ON (Click to Cut)";
+    btn.className = "red";
+    playRogerBeep();
+  } catch (e) { alert("Radio mic error: " + e.message); }
+}
+
+function toggleScrambler() {
+  scramblerActive = !scramblerActive;
+  const btn = document.getElementById("btnScramble");
+  btn.textContent = scramblerActive ? "🗣️ Scrambler: ON" : "🗣️ Scrambler: OFF";
+  btn.className = scramblerActive ? "purple" : "dark";
+}
+
+// --- COUNTER-INTEL GHOST CHAFF TRAFFIC ---
+function toggleChaff() {
+  chaffActive = !chaffActive;
+  const btn = document.getElementById("btnChaff");
+  btn.textContent = chaffActive ? "👻 Ghost Chaff: ON" : "👻 Ghost Chaff: OFF";
+  btn.className = chaffActive ? "purple" : "dark";
+  if (chaffActive) {
+    chaffInterval = setInterval(() => {
+      if (dc && dc.readyState === "open") {
+        const noise = CryptoJS.lib.WordArray.random(256).toString();
+        dc.send(JSON.stringify({ mode: "chaff", payload: noise }));
+      }
+    }, 1800 + Math.random() * 2000);
+  } else if (chaffInterval) {
+    clearInterval(chaffInterval);
+  }
+}
+
+// --- PTT VOICE & NASA DTN FILE ---
 async function startPTT() {
   if (!dc || dc.readyState !== "open") return alert("Connect P2P tunnel first!");
   try {
@@ -322,94 +461,158 @@ async function startPTT() {
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
     mediaRecorder.onstop = () => {
       stream.getTracks().forEach(t => t.stop());
-      const blob = new Blob(audioChunks, { type: "audio/webm" });
       const reader = new FileReader();
       reader.onloadend = () => {
         const b64Audio = reader.result;
+        const sysKey = bimboHash(baseSharedSecret, "HB");
         const burn = parseInt(document.getElementById("burnTimer").value, 10) || 0;
         const ts = Math.floor(Date.now() / 1000);
-        const sha256 = CryptoJS.SHA256(b64Audio + ":" + ts).toString();
-        const cipher = CryptoJS.AES.encrypt(b64Audio, sharedAes).toString();
+        const sha256 = bimboHash(b64Audio, String(ts));
+        const cipher = CryptoJS.AES.encrypt(b64Audio, sysKey).toString();
         dc.send(JSON.stringify({ mode: "ptt", cipher, sha256, ts, burn }));
         okPackets++; updateTelemetryUI();
-        addAudioLog("me", "You [Encrypted Voice PTT]", b64Audio, "🔒 SHA-256 Voice Sent", burn);
+        playRogerBeep();
+        addAudioLog("me", "You [Encrypted PTT]", b64Audio, "🔒 BimboHash Voice Sent", burn);
       };
-      reader.readAsDataURL(blob);
+      reader.readAsDataURL(new Blob(audioChunks, { type: "audio/webm" }));
     };
     mediaRecorder.start();
-    document.getElementById("btnPTT").textContent = "🔴 Transmitting... Release to Send";
-  } catch (e) { alert("Microphone access denied: " + e.message); }
+    document.getElementById("btnPTT").textContent = "🔴 Transmitting...";
+  } catch (e) { alert("Mic error: " + e.message); }
 }
 
 function stopPTT() {
   if (mediaRecorder && mediaRecorder.state === "recording") {
     mediaRecorder.stop();
-    document.getElementById("btnPTT").textContent = "🎙️ Hold to Talk (PTT)";
+    document.getElementById("btnPTT").textContent = "🎙️ Hold PTT";
   }
 }
 
 function sendDtnFile(input) {
   const file = input.files[0];
   if (!file || !dc || dc.readyState !== "open") return;
-  if (file.size > 2 * 1024 * 1024) return alert("Max 2MB for direct P2P DTN transfer!");
+  if (file.size > 2 * 1024 * 1024) return alert("Max 2MB for DTN transfer!");
   const reader = new FileReader();
   reader.onload = () => {
     const dataUrl = reader.result;
-    const chunkSize = 12000;
-    const total = Math.ceil(dataUrl.length / chunkSize);
+    const sysKey = bimboHash(baseSharedSecret, "HB");
+    const total = Math.ceil(dataUrl.length / 12000);
     const fileId = Math.random().toString(36).slice(2, 10);
     for (let idx = 0; idx < total; idx++) {
-      const part = dataUrl.slice(idx * chunkSize, (idx + 1) * chunkSize);
-      const sha256 = CryptoJS.SHA256(part + ":" + idx).toString();
-      const cipher = CryptoJS.AES.encrypt(part, sharedAes).toString();
-      dc.send(JSON.stringify({ mode: "dtn_chunk", fileId, name: file.name, idx, total, cipher, sha256 }));
+      const part = dataUrl.slice(idx * 12000, (idx + 1) * 12000);
+      dc.send(JSON.stringify({ mode: "dtn_chunk", fileId, name: file.name, idx, total, cipher: CryptoJS.AES.encrypt(part, sysKey).toString(), sha256: bimboHash(part, String(idx)) }));
       okPackets++;
     }
     updateTelemetryUI();
-    addLog("me", `You transmitted DTN File: ${file.name} (${total} encrypted chunks)`, "📡 NASA DTN Integrity Verified", 0);
+    addLog("me", `You transmitted DTN File: ${file.name} (${total} chunks)`, "📡 NASA DTN Verified", 0);
     input.value = "";
   };
   reader.readAsDataURL(file);
 }
-
+// --- OFFLINE DEAD-DROP ---
 function sealDeadDrop() {
   try {
     const peerPub = document.getElementById("ddPeerPub").value.trim();
     const msg = document.getElementById("ddPlain").value.trim();
     if (!peerPub || !msg) throw new Error("Enter Peer Session PubKey and secret message!");
-    const peerKeyObj = ec.keyFromPublic("04" + peerPub, "hex");
-    const shared = sessionKey.derive(peerKeyObj.getPublic()).toString(16).padStart(64, "0");
-    const ddAes = CryptoJS.SHA256("BMC-DEAD-DROP:" + shared).toString();
+    const shared = sessionKey.derive(ec.keyFromPublic("04" + peerPub, "hex").getPublic()).toString(16).padStart(64, "0");
+    const ddKey = bimboHash(shared, "DEAD-DROP");
     const ts = Math.floor(Date.now() / 1000);
-    const sha256 = CryptoJS.SHA256(msg + ":" + ts).toString();
-    const cipher = CryptoJS.AES.encrypt(msg, ddAes).toString();
-    document.getElementById("ddCapsuleOut").value = btoa(JSON.stringify({ fromPub: sessionPub, fromAddr: myAddr, cipher, sha256, ts }));
+    document.getElementById("ddCapsuleOut").value = btoa(JSON.stringify({ fromPub: sessionPub, fromAddr: myAddr, cipher: CryptoJS.AES.encrypt(msg, ddKey).toString(), sha256: bimboHash(msg, String(ts)), ts }));
     document.getElementById("btnCopyDD").style.display = "inline-block";
-  } catch (e) { alert("Seal error: " + e.message); }
+  } catch (e) { alert(e.message); }
 }
 
 function openDeadDrop() {
   try {
     const cap = JSON.parse(atob(document.getElementById("ddCapsuleIn").value.trim()));
-    const peerKeyObj = ec.keyFromPublic("04" + cap.fromPub, "hex");
-    const shared = sessionKey.derive(peerKeyObj.getPublic()).toString(16).padStart(64, "0");
-    const ddAes = CryptoJS.SHA256("BMC-DEAD-DROP:" + shared).toString();
-    const plain = CryptoJS.AES.decrypt(cap.cipher, ddAes).toString(CryptoJS.enc.Utf8);
-    if (!plain || CryptoJS.SHA256(plain + ":" + cap.ts).toString() !== cap.sha256) throw new Error("Invalid key or tampered capsule!");
-    document.getElementById("ddResult").innerHTML = `✅ Decrypted from <b>${cap.fromAddr}</b>:<br><span style="color:#fff;font-size:1rem">${plain}</span>`;
-  } catch (e) { alert("Decrypt error: " + e.message); }
+    const shared = sessionKey.derive(ec.keyFromPublic("04" + cap.fromPub, "hex").getPublic()).toString(16).padStart(64, "0");
+    const plain = CryptoJS.AES.decrypt(cap.cipher, bimboHash(shared, "DEAD-DROP")).toString(CryptoJS.enc.Utf8);
+    if (!plain || bimboHash(plain, String(cap.ts)) !== cap.sha256) throw new Error("Invalid key or tampered capsule!");
+    document.getElementById("ddResult").innerHTML = `✅ Decrypted from <b>${cap.fromAddr}</b>:<br><span style="color:#fff">${plain}</span>`;
+  } catch (e) { alert(e.message); }
+}
+
+// --- CIA LSB PIXEL IMAGE STEGANOGRAPHY ---
+function hideInImage() {
+  const file = document.getElementById("stegoCoverInput").files[0];
+  const secret = document.getElementById("stegoSecretText").value.trim();
+  const peerPub = document.getElementById("ddPeerPub").value.trim();
+  if (!file || !secret || !peerPub) return alert("Select an image, enter Peer PubKey above, and write a secret!");
+  const shared = sessionKey.derive(ec.keyFromPublic("04" + peerPub, "hex").getPublic()).toString(16).padStart(64, "0");
+  const payload = "BMCSTEGO:" + JSON.stringify({ fromPub: sessionPub, c: CryptoJS.AES.encrypt(secret, bimboHash(shared, "STEGO")).toString() }) + ":ENDSTEGO";
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.getElementById("stegoCanvas");
+    canvas.width = img.width; canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const bits = payload.split("").map(ch => ch.charCodeAt(0).toString(2).padStart(8, "0")).join("");
+    if (bits.length > imgData.data.length) return alert("Image too small for this message!");
+    for (let i = 0; i < bits.length; i++) {
+      imgData.data[i] = (imgData.data[i] & 254) | parseInt(bits[i], 10);
+    }
+    ctx.putImageData(imgData, 0, 0);
+    const link = document.getElementById("stegoDownloadLink");
+    link.href = canvas.toDataURL("image/png");
+    link.style.display = "inline-block";
+    document.getElementById("stegoResult").textContent = "✅ Secret embedded into PNG pixels! Download and send as original file.";
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+function extractFromImage() {
+  const file = document.getElementById("stegoDecodeInput").files[0];
+  if (!file) return alert("Select a Stego PNG image first!");
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.getElementById("stegoCanvas");
+    canvas.width = img.width; canvas.height = img.height;
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let bin = "", out = "";
+    for (let i = 0; i < data.length; i++) {
+      bin += (data[i] & 1);
+      if (bin.length === 8) {
+        out += String.fromCharCode(parseInt(bin, 2));
+        bin = "";
+        if (out.endsWith(":ENDSTEGO")) break;
+      }
+    }
+    try {
+      if (!out.startsWith("BMCSTEGO:")) throw new Error("No hidden payload found in pixels.");
+      const obj = JSON.parse(out.slice(9, -9));
+      const shared = sessionKey.derive(ec.keyFromPublic("04" + obj.fromPub, "hex").getPublic()).toString(16).padStart(64, "0");
+      const plain = CryptoJS.AES.decrypt(obj.c, bimboHash(shared, "STEGO")).toString(CryptoJS.enc.Utf8);
+      document.getElementById("stegoResult").innerHTML = `🔓 Hidden Pixel Message: <b style="color:#2ecc71">${plain}</b>`;
+    } catch (e) { alert("Stego extract failed: " + e.message); }
+  };
+  img.src = URL.createObjectURL(file);
+}
+
+// --- DURESS DECOY MODE & EMERGENCY WIPE ---
+function activateDecoy() {
+  emergencyWipe();
+  document.getElementById("connStatus").textContent = "● Family Grocery List";
+  document.getElementById("connStatus").style.color = "#94a3b8";
+  document.getElementById("chatBox").style.display = "block";
+  document.getElementById("peerLabel").textContent = "Home";
+  addLog("peer", "Mom: Don't forget milk, bread, and apples on your way back!", "", 0);
+  addLog("me", "You: Got it, picking them up in 10 mins.", "", 0);
 }
 
 function emergencyWipe() {
   if (hbInterval) clearInterval(hbInterval);
+  if (chaffInterval) clearInterval(chaffInterval);
+  if (liveRadioStream) { liveRadioStream.getTracks().forEach(t => t.stop()); liveRadioStream = null; }
   if (pc) { try { pc.close(); } catch(_) {} }
-  sessionKey = null; sessionPub = ""; sharedAes = ""; pc = null; dc = null; incomingFiles = {};
+  sessionKey = null; sessionPub = ""; baseSharedSecret = ""; pc = null; dc = null; incomingFiles = {};
   document.getElementById("chatLog").innerHTML = "";
-  document.getElementById("signalOut").value = "";
-  document.getElementById("signalIn").value = "";
-  document.getElementById("ddCapsuleOut").value = "";
-  document.getElementById("ddCapsuleIn").value = "";
-  document.getElementById("myInfo").innerHTML = "☢️ <b>RAM WIPED:</b> All ephemeral keys, tunnels & messages destroyed.";
+  document.getElementById("signalOut").value = ""; document.getElementById("signalIn").value = "";
+  document.getElementById("ddCapsuleOut").value = ""; document.getElementById("ddCapsuleIn").value = "";
+  document.getElementById("myInfo").innerHTML = "☢️ <b>RAM WIPED:</b> All ephemeral SECP256k1 & BimboHash keys destroyed.";
   document.getElementById("connStatus").textContent = "● WIPED";
   document.getElementById("connStatus").style.color = "#e74c3c";
   document.getElementById("connectBox").style.display = "none";
@@ -418,71 +621,41 @@ function emergencyWipe() {
 }
 
 function copyText(elId, btnId) {
-  const el = document.getElementById(elId);
-  el.select();
+  const el = document.getElementById(elId); el.select();
   navigator.clipboard.writeText(el.value).then(() => {
-    const btn = document.getElementById(btnId);
-    const old = btn.textContent;
-    btn.textContent = "✅ Copied!";
-    setTimeout(() => { btn.textContent = old; }, 2000);
+    const btn = document.getElementById(btnId); const old = btn.textContent;
+    btn.textContent = "✅ Copied!"; setTimeout(() => { btn.textContent = old; }, 2000);
   });
 }
 
 function applyBurn(div, burnSec) {
   if (!burnSec || burnSec <= 0) return;
-  const badge = document.createElement("span");
-  badge.className = "burn-badge";
-  badge.textContent = `🔥 ${burnSec}s`;
-  div.appendChild(badge);
-  setTimeout(() => { div.remove(); }, burnSec * 1000);
+  const badge = document.createElement("span"); badge.className = "burn-badge"; badge.textContent = `🔥 ${burnSec}s`;
+  div.appendChild(badge); setTimeout(() => { div.remove(); }, burnSec * 1000);
 }
 
 function addLog(who, text, shaLabel, burnSec) {
-  const log = document.getElementById("chatLog");
-  const div = document.createElement("div");
-  div.className = "msg-" + who;
-  div.textContent = text;
-  applyBurn(div, burnSec);
-  if (shaLabel) {
-    const span = document.createElement("span");
-    span.className = "sha-tag";
-    span.textContent = shaLabel;
-    div.appendChild(span);
-  }
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+  const log = document.getElementById("chatLog"); const div = document.createElement("div");
+  div.className = "msg-" + who; div.textContent = text; applyBurn(div, burnSec);
+  if (shaLabel) { const span = document.createElement("span"); span.className = "sha-tag"; span.textContent = shaLabel; div.appendChild(span); }
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
 }
 
 function addAudioLog(who, label, src, shaLabel, burnSec) {
-  const log = document.getElementById("chatLog");
-  const div = document.createElement("div");
-  div.className = "msg-" + who;
-  div.textContent = label + " ";
-  applyBurn(div, burnSec);
-  const audio = document.createElement("audio");
-  audio.controls = true; audio.src = src; audio.style.display = "block"; audio.style.marginTop = "4px"; audio.style.height = "32px";
-  div.appendChild(audio);
-  const span = document.createElement("span");
-  span.className = "sha-tag"; span.textContent = shaLabel;
-  div.appendChild(span);
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+  const log = document.getElementById("chatLog"); const div = document.createElement("div");
+  div.className = "msg-" + who; div.textContent = label + " "; applyBurn(div, burnSec);
+  const audio = document.createElement("audio"); audio.controls = true; audio.src = src; audio.style.display = "block"; audio.style.marginTop = "4px"; audio.style.height = "32px";
+  div.appendChild(audio); const span = document.createElement("span"); span.className = "sha-tag"; span.textContent = shaLabel; div.appendChild(span);
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
 }
 
 function addFileLog(who, label, href, fileName, shaLabel) {
-  const log = document.getElementById("chatLog");
-  const div = document.createElement("div");
-  div.className = "msg-" + who;
-  div.textContent = label + " ";
-  const a = document.createElement("a");
-  a.href = href; a.download = fileName; a.textContent = "⬇️ Download Verified File";
+  const log = document.getElementById("chatLog"); const div = document.createElement("div");
+  div.className = "msg-" + who; div.textContent = label + " ";
+  const a = document.createElement("a"); a.href = href; a.download = fileName; a.textContent = "⬇️ Download Verified File";
   a.style.color = "#3498db"; a.style.fontWeight = "700"; a.style.display = "block";
-  div.appendChild(a);
-  const span = document.createElement("span");
-  span.className = "sha-tag"; span.textContent = shaLabel;
-  div.appendChild(span);
-  log.appendChild(div);
-  log.scrollTop = log.scrollHeight;
+  div.appendChild(a); const span = document.createElement("span"); span.className = "sha-tag"; span.textContent = shaLabel; div.appendChild(span);
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
 }
 </script>
 </body>

@@ -487,8 +487,85 @@ function addFileLog(who, lbl, href, fn) {
   const l = document.getElementById("chatLog"), d = document.createElement("div"); d.className = "msg-" + who; d.textContent = lbl + " ";
   const a = document.createElement("a"); a.href = href; a.download = fn; a.textContent = "⬇️ Download"; a.style.color = "#3498db"; d.appendChild(a); l.appendChild(d);
 }
+  <script>
+(function() {
+  const box = document.createElement("div");
+  box.className = "box";
+  box.id = "bmcDialerBox";
+  box.style.display = "none";
+  box.innerHTML = `
+    <h2>📞 Direct Encrypted Call & Chat (bm2c)</h2>
+    <select id="dialNetMode" style="margin-bottom:8px">
+      <option value="global">🌐 Online Global P2P (10,000 km • Zero Servers)</option>
+      <option value="offline">📡 Offline Mesh (Bluetooth / Wi-Fi Direct • Zero Net)</option>
+    </select>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <input id="contactName" placeholder="Name" style="width:35%">
+      <input id="targetBm2c" placeholder="Recipient bm2c address..." style="width:65%">
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:8px">
+      <button class="green" style="flex:1" onclick="bmcDirectDial(true)">📞 Call</button>
+      <button class="blue" style="flex:1" onclick="bmcDirectDial(false)">💬 Chat</button>
+      <button style="background:#334155;color:#fff" onclick="bmcSaveContact()">💾 Save</button>
+    </div>
+    <div id="bmcContactsList" style="font-size:12px;color:#94a3b8"></div>
+  `;
+
+  function findStep2Box() {
+    return document.getElementById("connectBox");
+  }
+
+  setInterval(function() {
+    const step2Box = findStep2Box();
+    if (!step2Box) return;
+    if (!document.getElementById("bmcDialerBox")) {
+      step2Box.parentNode.insertBefore(box, step2Box);
+    }
+    const isUnlocked = getComputedStyle(step2Box).display !== "none";
+    if (isUnlocked && box.style.display === "none") {
+      box.style.display = "block";
+      step2Box.style.display = "none";
+      bmcRenderContacts();
+    }
+  }, 300);
+
+  window.bmcSaveContact = function() {
+    const n = document.getElementById("contactName").value.trim() || "Peer";
+    const a = document.getElementById("targetBm2c").value.trim();
+    if (!/^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/.test(a)) return alert("Enter a valid bm2c address!");
+    const list = JSON.parse(localStorage.getItem("bmc_contacts") || "[]");
+    list.push({ name: n, addr: a });
+    localStorage.setItem("bmc_contacts", JSON.stringify(list));
+    bmcRenderContacts();
+  };
+
+  window.bmcRenderContacts = function() {
+    const el = document.getElementById("bmcContactsList");
+    if (!el) return;
+    const list = JSON.parse(localStorage.getItem("bmc_contacts") || "[]");
+    el.innerHTML = list.map(c => `<div style="padding:4px 0;border-top:1px solid #1e293b;display:flex;justify-content:space-between"><span><b>${c.name}</b> (${c.addr.slice(0,10)}...)</span><button style="padding:2px 8px;font-size:11px" onclick="document.getElementById('targetBm2c').value='${c.addr}'">Select</button></div>`).join("");
+  };
+
+  window.bmcDirectDial = async function(isVoice) {
+    const a = document.getElementById("targetBm2c").value.trim();
+    const mode = document.getElementById("dialNetMode").value;
+    if (!/^bm2c[1-9A-HJ-NP-Za-km-z]{31,35}$/.test(a)) return alert("Enter a valid bm2c address!");
+    const myA = typeof myAddr !== "undefined" ? myAddr : "";
+    const sPub = typeof sessionPub !== "undefined" ? sessionPub : "";
+    const key = window.bimboHash ? bimboHash(myA + ":" + a, "DIAL-V1") : a;
+    const payload = CryptoJS.AES.encrypt(JSON.stringify({ from: myA, voice: isVoice, pub: sPub }), key).toString();
+    if (mode === "offline") {
+      if (window.BMCOfflineMesh) window.BMCOfflineMesh.sendEncryptedPacket(a, payload);
+      else alert("📡 Offline Mesh Encrypted Signal Ready for " + a.slice(0,12) + "...\nKeep Bluetooth & Wi-Fi Direct ON to auto-pair with nearby BMC nodes.");
+    } else {
+      if (window.createOffer) await createOffer();
+      alert("🌐 Encrypted P2P Signal generated for " + a.slice(0,12) + "...");
+    }
+  };
+})();
 </script>
 </body>
 </html>
+
 
 

@@ -483,10 +483,16 @@ function addAudioLog(who, lbl, src, tag, burn) {
   const a = document.createElement("audio"); a.controls = true; a.src = src; d.appendChild(a);
   l.appendChild(d); if (burn > 0) setTimeout(() => d.remove(), burn * 1000);
 }
-function addFileLog(who, lbl, href, fn) {
-  const l = document.getElementById("chatLog"), d = document.createElement("div"); d.className = "msg-" + who; d.textContent = lbl + " ";
-  const a = document.createElement("a"); a.href = href; a.download = fn; a.textContent = "⬇️ Download"; a.style.color = "#3498db"; d.appendChild(a); l.appendChild(d);
+function addFileLog(who, lbl, href, fn, tag) {
+  const l = document.getElementById("chatLog"), d = document.createElement("div");
+  d.className = "msg-" + who;
+  const a = document.createElement("a");
+  a.href = href; a.download = fn; a.textContent = "📥 " + lbl; a.style.color = "#38bdf8";
+  d.appendChild(a);
+  if (tag) { const s = document.createElement("span"); s.className = "sha-tag"; s.textContent = tag; d.appendChild(s); }
+  l.appendChild(d); l.scrollTop = l.scrollHeight;
 }
+  <script>
   <script>
 (function() {
   const box = document.createElement("div");
